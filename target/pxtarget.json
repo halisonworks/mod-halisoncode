@@ -1,0 +1,67 @@
+{
+    "id": "halisoncode",
+    "name": "halison-code",
+    "nickname": "halison-code",
+    "title": "Halison Code",
+    "description": "Program your Minecraft robot with blocks, JavaScript or Python",
+    "corepkg": "core",
+    "bundleddirs": [
+        "libs/core"
+    ],
+    "cloud": {
+        "workspace": false,
+        "packages": false,
+        "sharing": false,
+        "thumbnails": false,
+        "importing": false,
+        "publishing": false,
+        "githubPackages": false,
+        "showBadges": false
+    },
+    "runtime": {
+        "mathBlocks": true,
+        "loopsBlocks": true,
+        "logicBlocks": true,
+        "variablesBlocks": true,
+        "textBlocks": true,
+        "functionBlocks": true,
+        "listsBlocks": true
+    },
+    "simulator": {
+        "autoRun": false
+    },
+    "appTheme": {
+        "logoUrl": "/",
+        "homeUrl": "/",
+        "boardName": "Halison Code",
+        "useTextLogo": true,
+        "organization": "Halison Code",
+        "organizationText": "Halison Code",
+        "organizationShortText": "Halison Code",
+        "organizationUrl": "/",
+        "privacyUrl": "/about",
+        "termsOfUseUrl": "/about",
+        "docMenu": [
+            { "name": "About", "path": "/about" }
+        ],
+        "availableLocales": ["en", "nb"],
+        "selectLanguage": true,
+        "disableLiveTranslations": true,
+        "coloredToolbox": true,
+        "monacoToolbox": true,
+        "invertedMenu": true,
+        "showHomeScreen": true,
+        "scriptManager": true,
+        "python": true,
+        "highContrast": true,
+        "debugger": true,
+        "feedbackEnabled": false,
+        "githubEditor": false,
+        "showOpenInVscode": false,
+        "shareHomepageContent": false,
+        "immersiveReader": false,
+        "extendEditor": true,
+        "simAnimationEnter": "fly right in",
+        "simAnimationExit": "fly right out"
+    }
+}

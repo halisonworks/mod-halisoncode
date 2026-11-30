@@ -1,0 +1,116 @@
+name: release
+
+# Pushing a tag vX.Y.Z (made on main, see CONTRIBUTING.md "Releases") builds the editor and the jars and publishes
+# them as a GitHub release with their SHA-256 sums and the matching CHANGELOG.md section as notes.
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+# Every Minecraft version Halison Code builds for (settings.gradle.kts); one Fabric and one NeoForge jar each.
+env:
+  # Maven Central sometimes answers 429 (issue #317): six tries, waiting 2, 4, 8, 16 and 32 seconds. Gradle's default is three tries.
+  GRADLE_OPTS: "-Dorg.gradle.internal.repository.max.tentatives=6 -Dorg.gradle.internal.repository.initial.backoff=2000"
+  MC_VERSIONS: "26.3 26.2 26.1.2 1.21.11 1.21.10 1.21.8 1.21.5 1.21.4 1.21.3 1.21.1"
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    # Builds and tests all ten versions in a row: 15 and 17 minutes in the last green runs. A hung GameTest server
+    # stops its Gradle task after 10 minutes (issue #252); this is the limit for anything else that hangs.
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      # Fail before the long build when the tag and gradle.properties disagree.
+      - name: Tag matches mod_version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          mod_version=$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '\r')
+          if [ "$version" != "$mod_version" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match mod_version=$mod_version in gradle.properties" >&2
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Release notes from CHANGELOG.md
+        run: |
+          awk -v v="$VERSION" '
+            /^## \[/ { if (found) exit; if (index($0, "## [" v "]") == 1) { found = 1; next } }
+            found { print }
+          ' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
+            echo "CHANGELOG.md has no section '## [$VERSION]' with content" >&2
+            exit 1
+          fi
+
+      # Same build steps as the build job in ci.yml.
+      - name: Text checks (em dash, CRLF in pxt API files)
+        run: bash scripts/check-text.sh
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            target/package-lock.json
+            e2e/package-lock.json
+
+      # buildtarget runs twice: the first run regenerates sims.d.ts but bundles the old API info.
+      - name: Build pxt target (static editor)
+        working-directory: target
+        run: |
+          npm ci
+          npm run build
+          npm run build
+          npm run staticpkg
+
+      # The Gradle daemon provisions Java 25 itself (gradle/gradle-daemon-jvm.properties), but the wrapper needs a JDK to start.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      # Stays on v5: v6 bundles a proprietary caching component under Gradle's Terms of Use; upgrade only after the owner accepts them.
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          # Issue #317: these two fill the cache (over 4 GB per job) and are made again in the build.
+          gradle-home-cache-excludes: |
+            caches/fabric-loom
+            caches/neoformruntime
+
+      # build also runs the JUnit tests and the server GameTests of each jar (through check).
+      # --no-parallel: the performance GameTest measures tick time, so the GameTest servers must not run at the same time.
+      - name: Build the jars
+        run: |
+          tasks=""
+          for mc in $MC_VERSIONS; do tasks="$tasks :fabric:$mc:build :neoforge:$mc:build"; done
+          ./gradlew --no-parallel $tasks
+
+      - name: Collect the jars and their SHA-256 sums
+        run: |
+          mkdir dist
+          for loader in fabric neoforge; do
+            for mc in $MC_VERSIONS; do
+              cp "$loader/versions/$mc/build/libs/halisoncode-$loader-$mc-$VERSION.jar" dist/
+            done
+          done
+          cd dist
+          sha256sum *.jar > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          prerelease=""
+          case "$VERSION" in 0.*) prerelease="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" --verify-tag $prerelease \
+            --title "Halison Code $VERSION" --notes-file "$RUNNER_TEMP/notes.md" \
+            dist/*.jar dist/SHA256SUMS

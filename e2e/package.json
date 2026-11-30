@@ -1,0 +1,11 @@
+{
+  "name": "halisoncode-e2e",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Drives the Halison Code editor in headless Chromium for the end-to-end client GameTest",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "playwright-core": "1.64.1"
+  }
+}
