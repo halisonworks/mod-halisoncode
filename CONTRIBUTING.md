@@ -107,6 +107,7 @@ Run the client GameTests yourself before a pull request that touches the client,
   request from `develop` goes there, see [Releases](#releases)).
 - Branch from `develop` (for example `feature/robot-attack` or `fix/relay-port`) and open the pull request against `develop`. `develop` is the default branch, so it is the base unless you change it.
 - One topic per pull request. Link the issue it closes.
+- Commit only the project's own source, docs and assets. Personal editor, tool and assistant configuration stays on your machine, and so do notes about your own workflow. Commit messages and pull request text describe the change, with no tool signatures or links to tool sessions.
 - CI must be green. A first pull request from a fork may have to wait until a maintainer lets CI run.
 - A maintainer reviews and merges. By opening a pull request you offer the change under the [MIT licence](LICENSE).
 
@@ -131,6 +132,8 @@ Areas in use: `Core`, `Editor`, `Minecraft mod`, `NeoForge loader`, `Build`, `CI
 3. `mc-1-21-1` job: `./gradlew :fabric:1.21.1:build` and `:neoforge:1.21.1:build`.
 4. `mc-more` job: the same build for the other Minecraft versions, one job per loader and version.
 5. `client-gametest` job, on `main` and manual runs only: `./gradlew :fabric:26.3:runClientGameTest` under Xvfb.
+
+`.github/workflows/content-check.yml` runs on every pull request and on pushes to `main` and `develop`. It checks the files, commit messages and pull request text against rules the maintainers keep in the repository settings.
 
 ### A GameTest run that hangs
 
