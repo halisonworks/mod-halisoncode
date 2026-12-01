@@ -53,5 +53,5 @@ Programmene på siden [Inspirasjon](../inspiration/) passer til time 2 til 7, og
 - Editoren viser hver kommando i robotloggen, og roboten sier over hodet hvorfor den stoppet (tom for blokker, ikke på
   stien). Feilsøkeren kan kjøre et program én blokk om gangen.
 - Editoren, veiledningene og meldingene i spillet finnes på engelsk og norsk.
-- Halison Code er en forhåndsversjon. Oppdater serveren og alle elevenes spill til samme versjon samtidig.
+- Oppdater serveren og alle elevenes spill til samme versjon samtidig.
 - Problemer og ideer: [meld dem på GitHub](https://github.com/halisonworks/mod-halisoncode/issues/new/choose).

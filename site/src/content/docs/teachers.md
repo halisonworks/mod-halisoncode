@@ -53,5 +53,5 @@ The programs on the [Inspiration](../inspiration/) page fit lessons 2 to 7, and 
 - The editor shows each command in the robot log, and the robot says over its head why it stopped (out of blocks, not
   on the path). The debugger can run a program one block at a time.
 - The editor, the guides and the game's messages are in English and Norwegian.
-- Halison Code is a pre-release. Update the server and every pupil's game to the same version at the same time.
+- Update the server and every pupil's game to the same version at the same time.
 - Problems and ideas: [report them on GitHub](https://github.com/halisonworks/mod-halisoncode/issues/new/choose).

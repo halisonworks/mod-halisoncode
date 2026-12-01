@@ -52,7 +52,7 @@ class ProtocolFuzzTest {
             "Infinity", "-Infinity", "0x10", "01", "1.", ".5", "+1"};
     private static final String[] STRINGS = {
             "", "agent.move", "agent.fly", "AGENT.MOVE", "agent.move ", "positions.toWorld", "control", "cmd", "hello",
-            "\\u0000", "\\ud800", "\\udc00\\ud800", "æøå", "🤖", "\\\"", "__proto__", "constructor"};
+            "\\u0000", "\\ud800", "\\udc00\\ud800", "æøå", "\uD83E\uDD16", "\\\"", "__proto__", "constructor"};
     private static final String PUNCTUATION = "{}[],:\"\0-e.ntf ";
     private static final String[] FIELDS = {"v", "t", "id", "run", "op", "args", "token", "x", ""};
 
@@ -129,7 +129,7 @@ class ProtocolFuzzTest {
             }
             int big = Protocol.MAX_MESSAGE_BYTES;
             decode(cmd("agent.say", "[\"" + "x".repeat(big - 80) + "\"]"));
-            decode(cmd("agent.say", "[\"" + "🤖".repeat((big - 80) / 4) + "\"]"));
+            decode(cmd("agent.say", "[\"" + "\uD83E\uDD16".repeat((big - 80) / 4) + "\"]"));
             decode(cmd("agent.say", "[\"" + "\\u0007".repeat((big - 80) / 6) + "\"]"));
             decode(cmd("agent.say", "[\"" + "x".repeat(big) + "\"]"));
             decode(cmd("agent.move", "[0," + "9".repeat(big - 80) + "]"));

@@ -493,7 +493,6 @@ Searched the [Modrinth API](https://api.modrinth.com/v2/search) and CurseForge w
 
 | Name | Modrinth | CurseForge | Note |
 |---|---|---|---|
-| **Codeling** | 0 hits | No exact match (fuzzy hits such as "qModeling") | A small coding creature you teach. First choice. |
 | **Tinkerbot** | 0 hits | 1 unrelated hit ("Tinkerborn") | Clear and playful. |
 | **Botsmith** | 0 hits | No exact match (Enchantsmith and similar) | You craft your robot's behaviour. |
 
@@ -505,7 +504,7 @@ Rough effort for one experienced developer, in weeks.
 
 | Step | Content | Done when | Effort |
 |---|---|---|---|
-| 0 | **Done (spike 2026-11-09):** repo at `09-narratimo\mod-codeling` (Gradle root with `:mod` subproject, `target/` npm project). Planned: repo under `06-open-source\`, MIT, CI skeleton. **Spike:** minimal target on pxt-core 13.x (structure from pxt-arcade/microbit), `pxt staticpkg`, served from a Fabric 26.3 client mod via Netty; check the Python toggle and the sim origin. | Static editor loads from `127.0.0.1`; one dummy block runs in the sim; the "Step-0 spike must prove" list in section 15 is answered. | 1.5 to 2 |
+| 0 | **Done (spike 2026-11-09):** repo with a Gradle root with `:mod` subproject, `target/` npm project). Planned: repo under `06-open-source\`, MIT, CI skeleton. **Spike:** minimal target on pxt-core 13.x (structure from pxt-arcade/microbit), `pxt staticpkg`, served from a Fabric 26.3 client mod via Netty; check the Python toggle and the sim origin. | Static editor loads from `127.0.0.1`; one dummy block runs in the sim; the "Step-0 spike must prove" list in section 15 is answered. | 1.5 to 2 |
 | 1 | Server mod: robot entity, FakePlayer, validator, queue, tick executor, persistence, `/robot` commands. | GameTests pass for move/turn/place/destroy/inspect/inventory. | 3 to 4 |
 | 2 | Relay: WebSocket, token, Host/Origin checks, payloads, protocol v1, heartbeat, stop/pause. | `agent.move(FORWARD, 3)` typed in the browser moves the robot in singleplayer. | 2 to 3 |
 | 3 | Target API v1: annotated libs for agent/player/blocks/positions, enums, id table, chat events, round-trip tests, acceptance programs, MakeCode branding removed. | Agent Pyramid and adapted HOC2019 lessons run from blocks, JS and Python. | 4 to 6 |

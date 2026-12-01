@@ -101,8 +101,7 @@ it goes on. `halisoncode:max_robots` (1 to 16) sets how many robots each player 
 - Game rules are saved with the world. `config/halisoncode-server.json` is the server's own.
 - Editor projects are saved in each player's browser, not on the server.
 
-Back up the world before you update Halison Code. Robots, game rules and settings from Codeling 0.0.5 and before are not
-carried over.
+Back up the world before you update Halison Code.
 
 ## Stopping robots
 
