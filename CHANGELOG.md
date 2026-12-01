@@ -6,6 +6,8 @@ Every user-visible change to Halison Code (Codeling up to 0.0.5) is listed here.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-01
+
 ### Added
 
 - H opens the installed editor app instead of a browser tab (issue #485), on Windows, macOS and Linux. The app
