@@ -2,16 +2,16 @@
 
 Text for issue #277. Nothing here is published. The owner approved the text for now on 2026-11-24, and approves the
 final text and the pictures before publishing. Added on 2026-11-30, not yet approved: the part for teachers and
-servers, the app, and H in the install steps. Modrinth and CurseForge get the same text, English first and then
-Norwegian. Change it here before changing a page.
+servers, the app, and H in the install steps. Added on 2026-12-01, not yet approved: the part for players who know
+Minecraft Education. Modrinth and CurseForge get the same text, in English only. Change it
+here before changing a page.
 
 ## Fields
 
 | Field | Value |
 |---|---|
 | Title | Halison Code |
-| Summary (English) | Program Kintro, a robot in your world, with blocks, JavaScript or Python, in an editor in your browser. |
-| Summary (Norwegian) | Programmer Kintro, en robot i verdenen din, med blokker, JavaScript eller Python, i en editor i nettleseren. |
+| Summary | Program Kintro, a robot in your world, with blocks, JavaScript or Python, in an editor in your browser. |
 | Licence | MIT |
 | Environment | Client and server |
 | Loaders | Fabric, NeoForge |
@@ -20,8 +20,6 @@ Norwegian. Change it here before changing a page.
 | Icon, gallery | From #198: real pictures from the game and the editor |
 
 ## English
-
-**NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.**
 
 Halison Code puts a small robot, Kintro, in your world. You program it in your web browser, with blocks you drag together or with
 JavaScript or Python. Press Run, and the robot does it in the game.
@@ -35,13 +33,27 @@ JavaScript or Python. Press Run, and the robot does it in the game.
 - React when you type in the chat, when you break a block, or when redstone changes.
 - Work together with your other robots, when the world allows more than one.
 
+**If you know Minecraft Education**
+
+Minecraft Education has Code Builder, where you program the Agent in MakeCode. Halison Code brings the same way of
+coding to Minecraft Java Edition.
+
+- Kintro does the job of the Agent, and the calls have the same names as in MakeCode for Minecraft: `agent.move`,
+  `agent.place`, `agent.setItem` and the rest. A program from a lesson looks the same here.
+- The editor works like MakeCode: blocks of the same kind, JavaScript, and Python as MakeCode writes it (`agent.set_item`).
+  You can switch between them in the same project.
+- Projects from MakeCode for Minecraft open in the editor, from a `.mkcd` file or a share link. A short report lists
+  the calls Halison Code does not know yet, so you can see what to change.
+- Allow, Deny and Border blocks work as in Minecraft Education: they decide where players without building rights,
+  and their robots, may build and go.
+
+Not everything is the same. Some MakeCode calls are still missing, and Halison Code has calls of its own, for example
+for several robots. The "say" block shows the message only to you, not to everybody.
+
 **For teachers and servers**
 
-- Allow, Deny and Border blocks, as in Minecraft Education, decide where players without building rights and their
-  robots may build and go.
-- Projects from MakeCode for Minecraft open in the editor, from a file or a share link. A report lists the calls
-  Halison Code does not know yet.
-- The game rule `halisoncode:enabled` switches Halison Code off in a world without removing the mod.
+Ops give building rights with `/halisoncode builder add <player>`. The game rule `halisoncode:enabled` switches
+Halison Code off in a world without removing the mod.
 
 **Where your code runs**
 
@@ -69,57 +81,6 @@ the robot's commands are sent to it, and the server checks each one.
 Free and open source, under the MIT licence. The editor is built with pxt, Microsoft's open-source toolkit, under the
 same licence.
 
-## Norsk
-
-**IKKE ET OFFISIELT MINECRAFT-PRODUKT. IKKE GODKJENT AV ELLER TILKNYTTET MOJANG ELLER MICROSOFT.**
-
-> Dette er en forhåndsutgivelse, til testing. Ta en sikkerhetskopi av verdener du er glad i.
-
-Halison Code setter en liten robot, Kintro, inn i verdenen din. Du programmerer den i nettleseren, med blokker du drar sammen,
-eller med JavaScript eller Python. Trykk på Kjør, så gjør roboten det i spillet.
-
-**Dette kan roboten**
-
-- Gå, fly, snu seg og finne veien til et sted selv.
-- Ødelegge og plassere blokker, og bygge hele former.
-- Se seg rundt: blokker, dyr og monstre, lys og avstand.
-- Bære ting, bruke kister og ovner, og lage ting.
-- Reagere når du skriver i chatten, når du ødelegger en blokk, eller når redstone endrer seg.
-- Samarbeide med de andre robotene dine, når verdenen tillater mer enn én.
-
-**For lærere og servere**
-
-- Tillat-, Nekt- og Grense-blokker, som i Minecraft Education, bestemmer hvor spillere uten byggerett og robotene deres
-  kan bygge og gå.
-- Prosjekter fra MakeCode for Minecraft åpnes i editoren, fra en fil eller en delingslenke. En rapport viser kallene
-  Halison Code ikke kjenner ennå.
-- Spillregelen `halisoncode:enabled` slår av Halison Code i en verden uten at modden fjernes.
-
-**Her kjører koden din**
-
-Editoren følger med modden og åpnes i nettleseren på din egen maskin, eller som en app du installerer fra Chrome eller
-Edge. Den trenger ingen konto og virker uten internett. Halison Code samler ikke inn noe og sender ikke noe på egen hånd. Programmet ditt kjører i nettleseren. På en
-server sendes bare kommandoene til roboten, og serveren sjekker hver av dem.
-
-**Installer**
-
-1. Installer Fabric Loader og Fabric API, eller NeoForge, for din versjon av Minecraft.
-2. Legg Halison Code-filen for den loaderen og versjonen i mappen `mods`.
-3. Start spillet, åpne en verden, skriv `/robot spawn` i chatten, og trykk H for å åpne editoren.
-
-**Greit å vite**
-
-- Minecraft Java Edition 1.21.1 til 1.21.11 og 26.1 til 26.3. Filnavnet sier hvilke versjoner hver fil er for.
-- På en server må både serveren og alle som blir med, ha Halison Code, og alle må ha samme versjon.
-- Bare du kan programmere roboten din. Den følger dine egne regler på serveren, for eksempel vernede områder.
-- Kommandoer og meldinger i spillet er på engelsk. Blokkene i editoren finnes også på norsk.
-
-[Spillerguide](https://github.com/halisonworks/mod-halisoncode/blob/develop/docs/player/guide-nb.md) ·
-[Meld om et problem](https://github.com/halisonworks/mod-halisoncode/issues/new/choose) ·
-[Meld om et sikkerhetsproblem](https://github.com/halisonworks/mod-halisoncode/blob/develop/SECURITY.md)
-
-Gratis og åpen kildekode, med MIT-lisens. Editoren er bygget med pxt, Microsofts åpne verktøy, med samme lisens.
-
 ## Rules of the sites
 
 Read on 2026-11-24. Read them again before publishing.
@@ -128,7 +89,7 @@ Read on 2026-11-24. Read them again before publishing.
 |---|---|---|
 | [Modrinth](https://modrinth.com/legal/rules), 2 and 5 | Say what it does, English text, title without extra words, summary without formatting or the title. | Followed above. |
 | [CurseForge](https://support.curseforge.com/en/support/solutions/articles/9000197279-moderation-policies) | Names in English without the game's name or versions. English before other languages. Avatar 400 x 400, no webp. A changelog per file. No external download links. | Followed above, and there are no links to files. Avatar from #198. |
-| [Minecraft](https://www.minecraft.net/en-us/usage-guidelines) | A disclaimer in a prominent place: "NOT AN OFFICIAL MINECRAFT [PRODUCT/SERVICE/EVENT/etc.]. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT". Our name may not have theirs as the main part, and nothing of their brand in the logo. | Followed above. |
+| [Minecraft](https://www.minecraft.net/en-us/usage-guidelines) | A disclaimer in a prominent place: "NOT AN OFFICIAL MINECRAFT [PRODUCT/SERVICE/EVENT/etc.]. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT". Our name may not have theirs as the main part, and nothing of their brand in the logo. | The name and logo follow it. The page has no separate disclaimer line: none of the 42 most downloaded mods on Modrinth has one (checked 2026-12-01). The README and the site say it in one plain sentence. |
 
 ## Before it is published
 
