@@ -6,8 +6,6 @@ Halison Code is a mod for Minecraft Java Edition. You get a small robot, Kintro,
 You program it in your web browser with blocks, JavaScript or Python.
 Each block you run makes the robot do one thing in the game.
 
-Up to version 0.0.5 the mod was called Codeling. Robots, their items, settings and editor projects from then are not carried over: empty your robots first, and copy your programs' JavaScript to a text file (old project files cannot be imported).
-
 Halison Code is not made by Microsoft, Mojang or the MakeCode team. See [Disclaimer](#disclaimer).
 
 ## What you need
@@ -323,7 +321,7 @@ The robot stays where it is and only looks. A position or corner you give must b
 | agent space left in slot (slot) | `agent.getItemSpace(1)` | How many more fit. |
 | agent free slots | `agent.freeSlots()` | How many of the 27 slots are empty. |
 | agent is inventory full | `agent.isInventoryFull()` | True if no slot is empty. A stack that is not full can still take more of the same item. |
-| agent give (item) count (count) in slot (slot) | `agent.setItem(Item.Stone, 64, 1)` | Gives items. Only in creative mode, with the gamerule `halisoncode:free_items`, or when the server lets you. |
+| agent give (item) count (count) in slot (slot) | `agent.setItem(Item.Stone, 64, 1)` | Gives items. Only in creative mode, with the game rule `halisoncode:free_items`, or when the server lets you. |
 | agent collect all | `agent.collectAll()` | Picks up items right next to it. An item that was just dropped can be picked up after a moment (half a second for the robot's own), and never one that is kept for another player. |
 | agent drop (direction) from slot (slot) amount (amount) | `agent.drop(SixDirection.Back, 1, 10)` | Drops some items. |
 | agent drop all (direction) | `agent.dropAll(SixDirection.Back)` | Drops everything. |
@@ -510,7 +508,7 @@ signals.send("lamp-red")
 | builder line from mark with (block), builder fill from mark with (block) (how) | `builder.fill(Block.Stone, FillOperation.Hollow)` | Builds from the mark to the builder. |
 | builder place (block), builder position | `builder.place(Block.Torch)` | Places a block where the builder is, or tells where it is. |
 
-The robot builds all of this, so it must be within 32 blocks of every part. In survival it uses the blocks in its inventory and stops when they run out. Then it says why, over its head and in the log under the simulator (for example "I have no stone in my inventory."; over the robot in the game's language, in the log in the editor's), and the call fails with `NO_ITEMS`, which JavaScript and Python can catch (see [Errors](#errors-and-checking-your-own-program)); in creative mode, or with the gamerule `halisoncode:free_items`, it needs none. Blocks that are in the way are broken and go into the robot.
+The robot builds all of this, so it must be within 32 blocks of every part. In survival it uses the blocks in its inventory and stops when they run out. Then it says why, over its head and in the log under the simulator (for example "I have no stone in my inventory."; over the robot in the game's language, in the log in the editor's), and the call fails with `NO_ITEMS`, which JavaScript and Python can catch (see [Errors](#errors-and-checking-your-own-program)); in creative mode, or with the game rule `halisoncode:free_items`, it needs none. Blocks that are in the way are broken and go into the robot.
 
 The Console category has "say (text)" (`console.log("text")`). It writes to the log under the simulator.
 
@@ -684,7 +682,7 @@ your default robot.
 | `/robot inspect <dir> [name]` | Shows the block number. |
 | `/robot detect <dir> [name]` | True if a block is in the way. |
 | `/robot slot <1-27> [name]` | Picks a slot. |
-| `/robot give <block> <count> [slot] [name]` | Gives items, for example `/robot give oak_planks 64`. Only in creative mode, with the gamerule `halisoncode:free_items`, or when the server lets you. |
+| `/robot give <block> <count> [slot] [name]` | Gives items, for example `/robot give oak_planks 64`. Only in creative mode, with the game rule `halisoncode:free_items`, or when the server lets you. |
 | `/robot inventory [name]` | Opens the robot's inventory if you are close. Otherwise it lists the items. |
 | `/robot collect [name]` | Picks up items next to it. |
 | `/robot drop <dir> [name]` | Drops everything. |
@@ -708,11 +706,18 @@ While you look through the robot, your own body stays where it is and does not m
 
 ## Robot appearance
 
-The robot is one block tall and has three original skins. Use `/robot skin workshop`, `/robot skin industrial` or `/robot skin mint`. Add a robot name after the skin to change that robot, for example `/robot skin mint Miner` or `/robot skin mint agent` (your default robot). Names and skins survive saving and moving between dimensions.
+The robot is one block tall and has three skins: `/robot skin workshop`, `/robot skin industrial` and `/robot skin mint`.
+Put a robot name after the skin to change only that robot, for example `/robot skin mint Miner`, or
+`/robot skin mint agent` for your default robot. The robot keeps its name and skin when the world is saved and when it
+goes to another dimension.
 
-Walking and left/right turns animate automatically. Use `/robot animation look_left`, `look_right`, `look_up`, `look_down` or `wave` for a short gesture; add a robot name at the end when needed. `idle` cancels a gesture. The lamp is a visual detail; directional illumination is separate work.
+The robot moves by itself when it walks and turns. `/robot animation look_left`, `look_right`, `look_up`, `look_down`
+and `wave` make it do a short gesture, and `/robot animation idle` stops it. Put a robot name at the end to pick one
+robot. The lamp on the robot does not light up the world around it.
 
-Use `/robot color 3366FF` for a custom primary panel color, or `/robot color reset` to restore the selected skin's palette. An optional robot name follows the color. Metal, eyes, lamp and joints retain their original colors.
+`/robot color 3366FF` paints the robot's panels in a color of your own (six hex digits, as on web pages), and
+`/robot color reset` gives it the skin's colors back. Put a robot name after the color to pick one robot. The metal,
+eyes, lamp and joints keep their colors.
 
 ## Limits
 
@@ -769,7 +774,7 @@ If you run a server, read the [server admin guide](../server-admin.md) (in Engli
   only while your program runs and listens for its first word.
 - A signal reaches only the program of the player it was sent to. A program's "send signal" goes to the server's
   other mods only, never to another player, and carries the name only.
-- The gamerule `halisoncode:robot_camera` decides who may use the robot camera: `owner` (the default: every player through their own robot), `ops` (only ops) or `off` (nobody). For example `/gamerule halisoncode:robot_camera off`. On NeoForge 26.3 the Edit Game Rules screen shows this rule as a text field: type `off`, `owner` or `ops` (on NeoForge 1.21.1 the screen leaves it out; use the command). The server checks this, and the camera ends at once when the rule takes it away.
+- The game rule `halisoncode:robot_camera` decides who may use the robot camera: `owner` (the default: every player through their own robot), `ops` (only ops) or `off` (nobody). For example `/gamerule halisoncode:robot_camera off`. On NeoForge 26.3 the Edit Game Rules screen shows this rule as a text field: type `off`, `owner` or `ops` (on NeoForge 1.21.1 the screen leaves it out; use the command). The server checks this, and the camera ends at once when the rule takes it away.
 - The robot breaks and uses things as if it were you. If the server protects an area, the robot cannot change it either.
 
 ## Troubleshooting

@@ -2,8 +2,8 @@
 
 ## Supported versions
 
-Halison Code has only pre-releases so far (0.0.1, 0.0.2, 0.0.3, 0.0.4, 0.0.5, 0.0.6 and 0.0.7). The current `develop` branch gets security fixes, and so
-does the latest release, as follows.
+The current `develop` branch gets security fixes, and so does the latest release, as follows. The 0.0.x versions were
+pre-releases and get no fixes.
 
 The latest release for each supported Minecraft version (now 26.3, 26.2, 26.1 to 26.1.2, 1.21.1 and 1.21.2 to 1.21.11,
 on Fabric and NeoForge) gets fixes. Older releases do not; update to the latest one.

@@ -51,7 +51,7 @@ Effort: **S** under two hours, **M** half a day to two days, **L** more than two
   (`gh api repos/halisonworks/mod-halisoncode/community/profile`) lists only README and LICENSE.
   `gh api .../private-vulnerability-reporting` answers `{"enabled": false}`. Secret scanning and push protection are
   `disabled` (`security_and_analysis` on the repo).
-- **Why it matters.** Codeling runs an HTTP and WebSocket server on the player's machine (`core/.../RelayServer.java`)
+- **Why it matters.** Halison Code runs an HTTP and WebSocket server on the player's machine (`core/.../RelayServer.java`)
   with a token, CSP and Host/Origin checks (docs/architecture.md, "Auth and token flow"), and the server executes
   commands from clients. A reporter who finds a bypass needs a private channel, not a public issue.
 - **Action.** Add `SECURITY.md`: supported versions (the latest release on each Minecraft version), how to report
@@ -73,7 +73,7 @@ Effort: **S** under two hours, **M** half a day to two days, **L** more than two
 - **Current state.** Done (issue #270): issue forms for bug and idea, a `config.yml` with links to the guides and to
   private reporting, and a pull request template. Discussions are off, so questions go to the guides.
 - **Why it matters.** A bug report for this mod is only useful with the Minecraft version, loader and version, mod
-  version, the editor's log line and the report (`/codeling report`, issue #279). Templates ask for that up front.
+  version, the editor's log line and the report (`/halisoncode report`, issue #279). Templates ask for that up front.
 - **Action.** Issue forms (YAML) for bug report (versions, loader, singleplayer or server, steps, log), feature or
   block request, and a `config.yml` that points questions to Discussions or the guide. A PR template with: base branch
   is `develop`, linked issue, tests run (from the table in `CONTRIBUTING.md`), `check-text.sh` passed, docs and `nb`
@@ -187,14 +187,12 @@ Effort: **S** under two hours, **M** half a day to two days, **L** more than two
 
 ### 23. Repository name contains "Minecraft" (Nice, S)
 
-- **Current state.** The repo was `Eirahub/MinecraftCodeling`. The product name is Codeling, and the project rule is
+- **Current state.** The first repo name had "Minecraft" in it, and the project rule is
   that "Minecraft" must not be part of a product name.
 - **Why it matters.** The repo name is not the product name, but it appears in every link. Mojang's usage guidelines
   allow saying a mod is "for Minecraft"; whether a repo name counts as a product name is a judgment call.
-- **Action.** Decide once and write it down. If it should change, rename to `codeling` or `codeling-mod` (GitHub
-  redirects the old URL).
-- **Done.** The repo became `halisonworks/mod-codeling`, and is `halisonworks/mod-halisoncode` since the mod is called
-  Halison Code; GitHub redirects the old URLs.
+- **Action.** Decide once and write it down. If it should change, rename it (GitHub redirects the old URL).
+- **Done.** The repo is `halisonworks/mod-halisoncode`; GitHub redirects the old URLs.
 
 ## Documentation
 
@@ -210,7 +208,7 @@ Effort: **S** under two hours, **M** half a day to two days, **L** more than two
 ### 12. Troubleshooting and FAQ (Should, S)
 
 - **Current state.** Done (issue #271): the rows and the FAQ below are in both guides. Before, docs/player/guide-en.md and guide-nb.md had a troubleshooting table (expired link, not in a
-  world, server without Codeling, pause menu, robot not loaded, max robots, port 25580 busy, old blocks after an
+  world, server without Halison Code, pause menu, robot not loaded, max robots, port 25580 busy, old blocks after an
   update, program stopped). Not covered (checked with `git grep` for `F3`, `firewall`, `antivirus` in `docs/player`):
   - F3+P (pause on lost focus) for the case where no editor session is linked yet. README "From the browser to the
     robot" says the game only skips the pause while a program runs (issue #192).
@@ -218,7 +216,7 @@ Effort: **S** under two hours, **M** half a day to two days, **L** more than two
     find it.
   - Firewall or antivirus prompts: the relay binds `127.0.0.1` only, so no inbound rule is needed; saying so stops
     players from opening ports.
-  - Multiplayer: what happens when the server has Codeling and the client does not (it is
+  - Multiplayer: what happens when the server has Halison Code and the client does not (it is
     refused, see docs/architecture.md section 12), and that the editor always runs on the player's own machine.
   - Where the saved programs live (pxt keeps them in the browser's IndexedDB per origin, docs/architecture.md
     "Auth and token flow"), and that clearing site data deletes them.
@@ -229,7 +227,7 @@ Effort: **S** under two hours, **M** half a day to two days, **L** more than two
 
 - **Current state.** Admin facts are spread over the guide's "Multiplayer" section, README's command table and the
   three game rules. There is no page for server owners.
-- **Why it matters.** Codeling only works on a server that has it, so server owners decide whether players get it.
+- **Why it matters.** Halison Code only works on a server that has it, so server owners decide whether players get it.
   They need limits, permissions and protection behaviour in one place.
 - **Action.** `docs/server-admin.md`: install on a dedicated server (`runServer` in dev, the jar in `mods/`), the game
   rules with defaults and ranges, permissions (only `/robot stop all` needs op level 2; every other `/robot`
@@ -241,18 +239,18 @@ Effort: **S** under two hours, **M** half a day to two days, **L** more than two
 ### 14. Single command and game rule reference (Should, S)
 
 - **Current state.** Two command tables exist: README "Robot commands" and docs/player/guide-en.md "Chat commands"
-  (plus `guide-nb.md`). Checked against `common/src/main/java/codeling/robot/RobotCommands.java`: the subcommands
+  (plus `guide-nb.md`). Checked against `common/src/main/java/halisoncode/robot/RobotCommands.java`: the subcommands
   match (`spawn`, `list`, `remove`, `rename`, `nametag`, `move`, `turn`, `stop`, `stop all`, `status`, `place`,
   `destroy`, `inspect`, `detect`, `slot`, `give`, `inventory`, `collect`, `drop`, `assist`, `gravity`, `sethome`,
   `come`, `camera`, `camera follow`, `camera off`). Only `stop all` has a `requires` (gamemaster level); the
-  `/robot` root has none. `/codeling` is a client command. The game rules are registered in
-  `common/src/main/java/codeling/Codeling.java`: `codeling:free_items` (boolean, default false),
-  `codeling:robot_camera` (off, owner, ops; default owner), `codeling:max_robots` (integer 1 to 16, default 1),
-  `codeling:pause_on_lost_focus` (boolean, default true).
+  `/robot` root has none. `/halisoncode` is a client command. The game rules are registered in
+  `common/src/main/java/halisoncode/HalisonCode.java`: `halisoncode:free_items` (boolean, default false),
+  `halisoncode:robot_camera` (off, owner, ops; default owner), `halisoncode:max_robots` (integer 1 to 16, default 1),
+  `halisoncode:pause_on_lost_focus` (boolean, default true).
   Gaps:
   - No table lists the permission level per command or the game rules with type, default and range in one place.
-  - `common/src/main/resources/assets/codeling/lang/en_us.json` has keys for `free_items` and `robot_camera` but
-    none for `gamerule.codeling.max_robots`, so the Edit Game Rules screen shows the raw key for that rule.
+  - `common/src/main/resources/assets/halisoncode/lang/en_us.json` has keys for `free_items` and `robot_camera` but
+    none for `gamerule.halisoncode.max_robots`, so the Edit Game Rules screen shows the raw key for that rule.
   - The README and guide tables duplicate each other and can drift.
 - **Action.** Make one reference page (`docs/commands.md`) with every subcommand, its arguments and ranges, who may
   use it, and the three game rules; link to it from README and both guides instead of keeping three tables. Add the
@@ -305,10 +303,10 @@ Effort: **S** under two hours, **M** half a day to two days, **L** more than two
 
 - **Current state.**
   - Editor: English in the `block="..."` strings of `target/sim/api.ts`; Norwegian in
-    `target/locales/nb/codeling/core-strings.json` and `target-strings.json`. `BlockEnumTest` fails when a block has
+    `target/locales/nb/halisoncode/core-strings.json` and `target-strings.json`. `BlockEnumTest` fails when a block has
     no Norwegian label. The `nb` UI strings for pxt's own texts (`target/locales/nb/strings.json`) are our own since
     issue #59.
-  - In game: only `common/src/main/resources/assets/codeling/lang/en_us.json` (7 keys). docs/architecture.md section
+  - In game: only `common/src/main/resources/assets/halisoncode/lang/en_us.json` (7 keys). docs/architecture.md section
     11 plans an `nb_no.json` that does not exist. Command replies are hard-coded English: `git grep -c
     Component.literal` counts 23 in `RobotCommands.java` and 33 in `common/` overall, against 2
     `Component.translatable` (in `RobotCameraClient.java`).
@@ -350,7 +348,7 @@ Effort: **S** under two hours, **M** half a day to two days, **L** more than two
   (issue #199). docs/architecture.md section 4 says Blockly's LICENSE and NOTICE must ship with the jar. The `nb`
   editor strings have an unverified licence (item 17). NeoForge (LGPL-2.1, linked, not bundled) is not mentioned;
   that is fine legally but worth a line for symmetry with Fabric.
-- **Why it matters.** The jars redistribute `target/built/packaged` under `codeling-editor/`. Apache-2.0 requires
+- **Why it matters.** The jars redistribute `target/built/packaged` under `halisoncode-editor/`. Apache-2.0 requires
   its licence and any NOTICE text to travel with redistributed copies.
 - **Action.** Generate the list from `target/node_modules` and the files that end up in `built/packaged` (for
   example with `license-checker` or pxt's own third-party file if it ships one), add the licence texts to

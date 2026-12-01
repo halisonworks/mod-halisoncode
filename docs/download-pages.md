@@ -23,8 +23,6 @@ Norwegian. Change it here before changing a page.
 
 **NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.**
 
-> This is a pre-release, for testing. Make a backup of worlds you care about.
-
 Halison Code puts a small robot, Kintro, in your world. You program it in your web browser, with blocks you drag together or with
 JavaScript or Python. Press Run, and the robot does it in the game.
 

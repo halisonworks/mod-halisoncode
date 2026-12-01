@@ -19,11 +19,11 @@ one command at a time and checks each one.
 
 ## Who may do what
 
-- **Robots belong to one player.** Only the owner can program a robot or use it in commands. A robot name only ever picks
+- Robots belong to one player. Only the owner can program a robot or use it in commands. A robot name only ever picks
   one of the player's own robots. Only the owner and ops can open a robot's inventory.
-- **A program hears only its own player:** chat commands, death and broken blocks of that player, its own robots'
+- A program hears only its own player: chat commands, death and broken blocks of that player, its own robots'
   redstone, and signals sent to that player.
-- **Ops** can stop every robot with `/robot stop all`, send signals and switch on the server's extended logging.
+- Ops can stop every robot with `/robot stop all`, send signals and switch on the server's extended logging.
 
 ### Permissions
 
@@ -56,11 +56,11 @@ A robot breaks, places and uses things as if it were its owner (as a fake player
 For club worlds where adults decide where children build (issue #481), as in Minecraft Education. The blocks are in
 the creative tab Halison Code.
 
-- **Deny**: players without building rights, and their robots, may not place or break blocks anywhere above it in
+- Deny: players without building rights, and their robots, may not place or break blocks anywhere above it in
   its column.
-- **Allow**: they may build above it, also when the world is protected.
+- Allow: they may build above it, also when the world is protected.
 - The nearest Allow or Deny block below a block decides, so a Deny block above an Allow block protects what is above it.
-- **Border**: a Border block anywhere in a column makes the whole column, from the bottom of the world to the top, an
+- Border: a Border block anywhere in a column makes the whole column, from the bottom of the world to the top, an
   invisible wall for players without building rights and their robots. A player who steps in is put back where they
   stood; a robot's move is blocked, and agent.moveTo goes around it. A player too fast to stop in the column (more
   than a block a tick, for example flying with elytra) can pass a one block wide border, so make borders two blocks
@@ -72,6 +72,19 @@ the creative tab Halison Code.
 - Only builders place or break Allow, Deny and Border blocks, and builders and their robots pass Border columns. They cannot be broken in survival and drop nothing.
 - A robot refused here gets the error `PROTECTED`, which the editor shows. Explosions, pistons, fluids, fire and mobs
   are not stopped.
+
+## Game rules
+
+Game rules are set per world with `/gamerule`, by ops. All values and details are in [commands.md](commands.md#game-rules).
+
+| Game rule | Default | What it does |
+|---|---|---|
+| `halisoncode:enabled` | `true` | `false` switches Halison Code off in the world without removing the mod: programs stop, runs and robot commands are refused with the reason, and robots stay where they are. |
+| `halisoncode:max_robots` | 1 | How many robots each player may have, 1 to 16. |
+| `halisoncode:free_items` | `false` | `true` gives robots items free outside creative mode. |
+| `halisoncode:protect_world` | `false` | `true` lets players without building rights build only above Allow blocks. |
+| `halisoncode:robot_camera` | `owner` | Who may use the robot camera: `owner`, `ops` or `off`. |
+| `halisoncode:pause_on_lost_focus` | `false` | `true` pauses the host's game when its window loses focus, as F3+P does. |
 
 ## Limits per tick
 
@@ -101,8 +114,7 @@ it goes on. `halisoncode:max_robots` (1 to 16) sets how many robots each player 
 - Game rules are saved with the world. `config/halisoncode-server.json` is the server's own.
 - Editor projects are saved in each player's browser, not on the server.
 
-Back up the world before you update Halison Code. Robots, game rules and settings from Codeling 0.0.5 and before are not
-carried over.
+Back up the world before you update Halison Code.
 
 ## Stopping robots
 

@@ -1,6 +1,6 @@
 # Product roadmap and milestone allocation
 
-Status: proposed planning baseline, 24 November 2026. Development baseline: 0.0.5, published as a pre-release on 24 November 2026 (tag `v0.0.5`). Snapshot of 192 open issues; no dates or staffing commitments. Owner review is required before release scope is frozen.
+Status: planning baseline. 0.1.0, released on 1 December 2026 (tag `v0.1.0`), is the first full release. The issue lists below are a snapshot of 192 open issues from 24 November 2026; no dates or staffing commitments. Owner review is required before release scope is frozen.
 
 ## Product intent and boundaries
 
@@ -78,7 +78,7 @@ Reviewed naming evidence and owner decision; approved editor/mod/robot display i
 | [#285](https://github.com/halisonworks/mod-halisoncode/issues/285) | Optional | Programs may run slower while Minecraft is in the background: measure first |
 | --- | --- | --- |
 | [#58](https://github.com/halisonworks/mod-halisoncode/issues/58) | Core | Trademark and naming clearance for Halison Code and Kintro |
-| [#343](https://github.com/halisonworks/mod-halisoncode/issues/343) | Core | Epic: Product identity and compatible migration from Codeling |
+| [#343](https://github.com/halisonworks/mod-halisoncode/issues/343) | Core | Epic: Product identity and compatible migration |
 | [#346](https://github.com/halisonworks/mod-halisoncode/issues/346) | Core | Feature: Naming clearance and public identity |
 | [#347](https://github.com/halisonworks/mod-halisoncode/issues/347) | Core | Feature: Halison Code editor identity |
 | [#348](https://github.com/halisonworks/mod-halisoncode/issues/348) | Core | Feature: Kintro robot identity and saved-world compatibility |
@@ -88,7 +88,7 @@ Reviewed naming evidence and owner decision; approved editor/mod/robot display i
 | [#357](https://github.com/halisonworks/mod-halisoncode/issues/357) | Core | As a player, I reopen my existing projects after the editor rename |
 | [#358](https://github.com/halisonworks/mod-halisoncode/issues/358) | Core | As a player, I keep my named robots and inventories after the Kintro rename |
 | [#359](https://github.com/halisonworks/mod-halisoncode/issues/359) | Core | As a player, I see the approved mod name in Fabric and NeoForge |
-| [#360](https://github.com/halisonworks/mod-halisoncode/issues/360) | Core | As an existing player, I find a safe upgrade path from Codeling |
+| [#360](https://github.com/halisonworks/mod-halisoncode/issues/360) | Core | As an existing player, I find a safe upgrade path |
 
 ### 0.3.0: Modular Minecraft programming
 
