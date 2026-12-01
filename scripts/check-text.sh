@@ -14,7 +14,16 @@ if git grep -n -I -F -e "$emdash" -- .; then
     fail=1
 fi
 
-# 2. These files must stay LF (issue #137). -U keeps the CR visible to grep on Windows (Git Bash).
+# 2. No emoji or pictographs in any tracked text file: not in headings, lists, tables, docs, code or tests.
+# Write words ("Yes", "Run") instead. A test that needs such a character spells it as a Java or JSON escape.
+# The ranges are pictographs, symbols and dingbats, arrows, geometric shapes, and the emoji joiners and selectors.
+emoji='[\x{1F000}-\x{1FAFF}\x{2600}-\x{27BF}\x{2B00}-\x{2BFF}\x{25A0}-\x{25FF}\x{2190}-\x{21FF}\x{FE0F}\x{200D}\x{20E3}]'
+if git grep -n -I -P -e "$emoji" -- .; then
+    echo "check-text: emoji or pictograph in the lines above. Use words instead." >&2
+    fail=1
+fi
+
+# 3. These files must stay LF (issue #137). -U keeps the CR visible to grep on Windows (Git Bash).
 for f in target/sim/api.ts target/libs/core/ns.ts target/libs/core/enums.d.ts; do
     if grep -U -q $'\r' "$f"; then
         echo "check-text: CRLF line endings in $f. Convert it to LF." >&2
