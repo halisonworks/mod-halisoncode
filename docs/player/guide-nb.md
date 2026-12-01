@@ -717,11 +717,18 @@ Mens du ser gjennom roboten, står kroppen din stille der den er. Øverst til ve
 
 ## Robotens utseende
 
-Roboten er én blokk høy og har tre egne skins. Bruk `/robot skin workshop`, `/robot skin industrial` eller `/robot skin mint`. Legg til et robotnavn etter skinet for å endre den roboten, for eksempel `/robot skin mint Miner` eller `/robot skin mint agent` (standardroboten din). Navn og skins består når du lagrer og når roboten bytter dimensjon.
+Roboten er én blokk høy og har tre skins: `/robot skin workshop`, `/robot skin industrial` og `/robot skin mint`.
+Skriv et robotnavn etter skinet for å endre bare den roboten, for eksempel `/robot skin mint Miner`, eller
+`/robot skin mint agent` for standardroboten din. Roboten beholder navnet og skinet når verdenen lagres, og når den
+går til en annen dimensjon.
 
-Gåing og svinger til venstre og høyre animeres av seg selv. Bruk `/robot animation look_left`, `look_right`, `look_up`, `look_down` eller `wave` for en kort bevegelse. Legg til et robotnavn til slutt når det trengs. `idle` avbryter en bevegelse. Lampen er bare en visuell detalj. Lys i en bestemt retning er eget arbeid.
+Roboten beveger seg av seg selv når den går og snur seg. `/robot animation look_left`, `look_right`, `look_up`,
+`look_down` og `wave` får den til å gjøre en kort bevegelse, og `/robot animation idle` stopper den. Skriv et
+robotnavn til slutt for å velge én robot. Lampen på roboten lyser ikke opp verden rundt den.
 
-Bruk `/robot color 3366FF` for en egen hovedfarge på panelene, eller `/robot color reset` for å gå tilbake til fargene i det valgte skinet. Et robotnavn kan stå etter fargen. Metall, øyne, lampe og ledd beholder sine opprinnelige farger.
+`/robot color 3366FF` maler panelene på roboten i en farge du velger selv (seks heksadesimale sifre, som på nettsider),
+og `/robot color reset` gir den fargene fra skinet tilbake. Skriv et robotnavn etter fargen for å velge én robot.
+Metallet, øynene, lampen og leddene beholder fargene sine.
 
 ## Grenser
 
