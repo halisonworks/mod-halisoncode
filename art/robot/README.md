@@ -16,6 +16,12 @@ Editable sources for the Halison Code robot (issue #242). The game does not read
 
 The model has seven bones (`root`, `body`, `head`, `left_arm`, `right_arm`, `left_leg`, `right_leg`) and eight cuboids, 16 units per block, Y up, facing negative Z.
 
+## Figma file
+
+Every picture in the project that is not a screenshot is also in the [Halison Code file on Figma Community](https://www.figma.com/community/file/1709584901100264783) as vector graphics: the logo and icons, the example pictures, the block textures, the robot skins and masks, the robot seen from the front and the architecture diagram. The files in the repository are exported from it.
+
+To make your own skin, choose Open in Figma on that page, which gives you your own copy, and edit a copy of a frame on the page Textures. Each pixel of a skin is an 8 x 8 square, and every colour has its own layer named after its part (`Robot skin Mint / Metal`). Keep the frame at 512 x 512 and export it as PNG at 64 px width. The result is a 64 x 64 texture on the same atlas as the shipped skins; the masks show which pixels the game tints.
+
 ## Edit in Blockbench
 
 Open one `.bbmodel` in Blockbench 5 or newer (the Generic Model format, no plugin). Use Edit mode for geometry, Paint mode for texels and Animate mode for the clips. Selecting another texture in the texture panel does not remap the faces, so open the project of the style you want to edit.

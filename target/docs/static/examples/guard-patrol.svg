@@ -1,1 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90"><rect width="160" height="90" fill="#8fc3e8"/><rect y="66" width="160" height="24" fill="#6aa84f"/><rect y="78" width="160" height="12" fill="#8b5a2b"/><rect x="66" y="34" width="28" height="32" fill="#455a64"/><rect x="71" y="42" width="6" height="6" fill="#ffeb3b"/><rect x="83" y="42" width="6" height="6" fill="#ffeb3b"/><g fill="#fff"><path d="M24 50l14-10v20z"/><path d="M136 50l-14-10v20z"/></g></svg>
+<svg width="320" height="180" viewBox="0 0 320 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_3_70)">
+<path d="M320 0H0V180H320V0Z" fill="#8FC3E8"/>
+<path d="M320 132H0V180H320V132Z" fill="#6AA84F"/>
+<path d="M320 156H0V180H320V156Z" fill="#8B5A2B"/>
+<path d="M188 68H132V132H188V68Z" fill="#455A64"/>
+<path d="M154 84H142V96H154V84Z" fill="#FFEB3B"/>
+<path d="M178 84H166V96H178V84Z" fill="#FFEB3B"/>
+<path d="M48 100L76 80V120L48 100Z" fill="white"/>
+<path d="M272 100L244 80V120L272 100Z" fill="white"/>
+</g>
+<defs>
+<clipPath id="clip0_3_70">
+<rect width="320" height="180" fill="white"/>
+</clipPath>
+</defs>
+</svg>
