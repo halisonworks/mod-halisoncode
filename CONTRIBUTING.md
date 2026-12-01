@@ -15,6 +15,7 @@ documentation are in English, except the Norwegian player guide and block texts.
 | Report a security problem | Never in a public issue. See [SECURITY.md](SECURITY.md). |
 | Improve a text or a translation | Edit the file and open a pull request. The Norwegian block texts are in `target/locales/nb/halisoncode/`, the game's messages in `common/src/main/resources/assets/halisoncode/lang/no_no.json`. |
 | Share an example program | Open an idea with the program in it. |
+| Make a skin, an icon or a picture | Start from the [Figma file](https://www.figma.com/community/file/1709584901100264783) (see [art/robot/README.md](art/robot/README.md#figma-file)), then open a pull request with the exported file. |
 | Fix a bug or build a feature | See below. |
 
 Issues and pull requests are public. Leave out real names, email addresses, editor links (they contain a token) and
