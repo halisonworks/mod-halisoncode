@@ -6,8 +6,6 @@ Halison Code is a mod for Minecraft Java Edition. You get a small robot, Kintro,
 You program it in your web browser with blocks, JavaScript or Python.
 Each block you run makes the robot do one thing in the game.
 
-Up to version 0.0.5 the mod was called Codeling. Robots, their items, settings and editor projects from then are not carried over: empty your robots first, and copy your programs' JavaScript to a text file (old project files cannot be imported).
-
 Halison Code is not made by Microsoft, Mojang or the MakeCode team. See [Disclaimer](#disclaimer).
 
 ## What you need

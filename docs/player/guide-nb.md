@@ -6,8 +6,6 @@ Halison Code er en mod for Minecraft Java Edition. Du får en liten robot, Kintr
 Du programmerer den i nettleseren med blokker, JavaScript eller Python.
 Hver blokk du kjører, får roboten til å gjøre én ting i spillet.
 
-Til og med versjon 0.0.5 het moden Codeling. Roboter, tingene deres, innstillinger og prosjekter i editoren derfra blir ikke med over: tøm robotene først, og kopier JavaScript-koden i programmene dine til en tekstfil (gamle prosjektfiler kan ikke importeres).
-
 Halison Code er ikke laget av Microsoft, Mojang eller MakeCode-teamet. Se [Ansvarsfraskrivelse](#ansvarsfraskrivelse).
 
 ## Dette trenger du

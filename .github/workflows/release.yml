@@ -110,7 +110,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           prerelease=""
-          case "$VERSION" in 0.*) prerelease="--prerelease" ;; esac
+          case "$VERSION" in 0.0.*) prerelease="--prerelease" ;; esac
           gh release create "$GITHUB_REF_NAME" --verify-tag $prerelease \
             --title "Halison Code $VERSION" --notes-file "$RUNNER_TEMP/notes.md" \
             dist/*.jar dist/SHA256SUMS

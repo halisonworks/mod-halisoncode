@@ -167,7 +167,7 @@ Maintainers only. `.github/workflows/release.yml` does the build and the upload.
 3. Tag the merge commit on `main` and push the tag: `git tag vX.Y.Z` and `git push origin vX.Y.Z`.
 4. The workflow fails if the tag does not match `mod_version` or `CHANGELOG.md` has no `## [X.Y.Z]` section. Otherwise
    it builds the editor and the jars (with their tests), and creates a GitHub release with the jars, a
-   `SHA256SUMS` file and the changelog section as notes. Versions starting with `0.` are marked as pre-releases.
+   `SHA256SUMS` file and the changelog section as notes. Versions starting with `0.0.` are marked as pre-releases.
 
 ## Code style
 
