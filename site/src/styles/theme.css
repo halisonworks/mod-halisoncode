@@ -10,3 +10,14 @@
     --sl-color-accent: #2e7d32;
     --sl-color-accent-high: #12401a;
 }
+
+/* The current page in the sidebar: a quiet gray background and normal text, not a block of accent color. */
+.sidebar-content a[aria-current="page"],
+.sidebar-content a[aria-current="page"]:hover,
+.sidebar-content a[aria-current="page"]:focus {
+    background-color: var(--sl-color-gray-6);
+    color: var(--sl-color-white);
+}
+:root:not([data-theme="light"]) .sidebar-content a[aria-current="page"] {
+    background-color: var(--sl-color-gray-5);
+}

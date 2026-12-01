@@ -9,33 +9,26 @@ hero:
   actions:
     - text: Kom i gang
       link: /mod-halisoncode/nb/get-started/
-      icon: right-arrow
     - text: Last ned
       link: https://github.com/halisonworks/mod-halisoncode/releases
-      icon: external
       variant: minimal
 ---
 
-import { Card, CardGrid, LinkCard } from "@astrojs/starlight/components";
+import { CardGrid, LinkCard } from "@astrojs/starlight/components";
+import Features from "../../../components/Features.astro";
 
 Halison Code er en mod for Minecraft Java Edition. Du får en liten robot, Kintro, i verdenen din, og du programmerer
 den i en editor i nettleseren, i samme stil som Microsoft MakeCode. Hver blokk du kjører, får roboten til å gjøre én
 ting i spillet: gå, bygge, grave, finne blokker, lage ting eller fylle en kiste.
 
-<CardGrid stagger>
-  <Card title="Tre måter å kode på" icon="puzzle">
-    Blokker, JavaScript og Python, og du kan bytte mellom dem i samme prosjekt.
-  </Card>
-  <Card title="En robot i verdenen din" icon="rocket">
-    Gå, bygge, grave, finne blokker, fylle former, lage ting, smelte og sortere kister. Flere roboter kan jobbe samtidig.
-  </Card>
-  <Card title="Se hva som skjer" icon="magnifier">
-    Gå gjennom et program blokk for blokk, med en robotlogg og en snakkeboble over roboten.
-  </Card>
-  <Card title="For klasser og servere" icon="open-book">
-    Roboter følger claims, spawn-beskyttelse, spillmoduser og rettighetsmoder. Editoren kjører på hver spillers egen maskin.
-  </Card>
-</CardGrid>
+<Features
+  items={[
+    { icon: "blocks", title: "Tre måter å kode på", text: "Blokker, JavaScript og Python, og du kan bytte mellom dem i samme prosjekt." },
+    { icon: "bot", title: "En robot i verdenen din", text: "Gå, bygge, grave, finne blokker, fylle former, lage ting, smelte og sortere kister. Flere roboter kan jobbe samtidig." },
+    { icon: "step", title: "Se hva som skjer", text: "Gå gjennom et program blokk for blokk, med en robotlogg og en snakkeboble over roboten." },
+    { icon: "school", title: "For klasser og servere", text: "Roboter følger claims, spawn-beskyttelse, spillmoduser og rettighetsmoder. Editoren kjører på hver spillers egen maskin." },
+  ]}
+/>
 
 ## Hvor vil du videre?
 
