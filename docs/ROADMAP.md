@@ -1,6 +1,6 @@
 # Product roadmap and milestone allocation
 
-Status: proposed planning baseline, 24 November 2026. Development baseline: 0.0.5, published as a pre-release on 24 November 2026 (tag `v0.0.5`). Snapshot of 192 open issues; no dates or staffing commitments. Owner review is required before release scope is frozen.
+Status: planning baseline. 0.1.0, released on 1 December 2026 (tag `v0.1.0`), is the first full release. The issue lists below are a snapshot of 192 open issues from 24 November 2026; no dates or staffing commitments. Owner review is required before release scope is frozen.
 
 ## Product intent and boundaries
 
