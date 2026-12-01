@@ -23,7 +23,16 @@ if git grep -n -I -P -e "$emoji" -- .; then
     fail=1
 fi
 
-# 3. These files must stay LF (issue #137). -U keeps the CR visible to grep on Windows (Git Bash).
+# 3. No callout boxes or icon cards in pages and docs: Starlight asides (:::note and the like), GitHub alerts
+# (> [!NOTE] and the like), Starlight <Card>, <Aside> and <Badge>, and staggered card grids. Write a plain heading and a
+# paragraph instead. Icons on the site come from Lucide (site/src/components/Features.astro), in the text color.
+boxes='^:::(note|tip|caution|danger)|^> \[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]|<(Card|Aside|Badge)[ >]|CardGrid stagger'
+if git grep -n -I -E -e "$boxes" -- '*.md' '*.mdx' '*.astro'; then
+    echo "check-text: callout box or icon card in the lines above. Use a heading and a paragraph." >&2
+    fail=1
+fi
+
+# 4. These files must stay LF (issue #137). -U keeps the CR visible to grep on Windows (Git Bash).
 for f in target/sim/api.ts target/libs/core/ns.ts target/libs/core/enums.d.ts; do
     if grep -U -q $'\r' "$f"; then
         echo "check-text: CRLF line endings in $f. Convert it to LF." >&2
