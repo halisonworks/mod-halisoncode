@@ -27,7 +27,7 @@ The [player guide](../guide/#install) has every step, with the folder for Window
 
 1. Open a world. Press T to open chat.
 2. Type `/robot spawn` and press Enter. Kintro appears at your feet.
-3. Type `/halisoncode` and press Enter. The editor opens in your browser. The link works only on this computer, and
+3. Press H to open the editor in your browser (or type `/halisoncode` and press Enter). The link works only on this computer, and
    only until you close Minecraft.
 
 ## 4. Your first program
