@@ -27,7 +27,7 @@ Det tar omtrent et kvarter første gang. En forelder kan gjøre installeringen.
 
 1. Åpne en verden. Trykk T for å åpne chatten.
 2. Skriv `/robot spawn` og trykk Enter. Kintro dukker opp ved føttene dine.
-3. Skriv `/halisoncode` og trykk Enter. Editoren åpnes i nettleseren. Lenken virker bare på denne maskinen, og bare til
+3. Trykk H for å åpne editoren i nettleseren (eller skriv `/halisoncode` og trykk Enter). Lenken virker bare på denne maskinen, og bare til
    du lukker Minecraft.
 
 ## 4. Ditt første program
