@@ -9,33 +9,26 @@ hero:
   actions:
     - text: Get started
       link: /mod-halisoncode/get-started/
-      icon: right-arrow
     - text: Download
       link: https://github.com/halisonworks/mod-halisoncode/releases
-      icon: external
       variant: minimal
 ---
 
-import { Card, CardGrid, LinkCard } from "@astrojs/starlight/components";
+import { CardGrid, LinkCard } from "@astrojs/starlight/components";
+import Features from "../../components/Features.astro";
 
 Halison Code is a mod for Minecraft Java Edition. You get a small robot, Kintro, in your world, and you program it in
 an editor in your web browser, in the style of Microsoft MakeCode. Each block you run makes the robot do one thing in
 the game: walk, build, dig, find blocks, craft or fill a chest.
 
-<CardGrid stagger>
-  <Card title="Three ways to code" icon="puzzle">
-    Blocks, JavaScript and Python, and you can switch between them in the same project.
-  </Card>
-  <Card title="A robot in your world" icon="rocket">
-    Move, build, dig, find blocks, fill shapes, craft, smelt and sort chests. Several robots can work at once.
-  </Card>
-  <Card title="See what happens" icon="magnifier">
-    Step through a program block by block, with a robot log and a speech bubble over the robot.
-  </Card>
-  <Card title="For classes and servers" icon="open-book">
-    Robots follow claims, spawn protection, game modes and permission mods. The editor runs on each player's own computer.
-  </Card>
-</CardGrid>
+<Features
+  items={[
+    { icon: "blocks", title: "Three ways to code", text: "Blocks, JavaScript and Python, and you can switch between them in the same project." },
+    { icon: "bot", title: "A robot in your world", text: "Move, build, dig, find blocks, fill shapes, craft, smelt and sort chests. Several robots can work at once." },
+    { icon: "step", title: "See what happens", text: "Step through a program block by block, with a robot log and a speech bubble over the robot." },
+    { icon: "school", title: "For classes and servers", text: "Robots follow claims, spawn protection, game modes and permission mods. The editor runs on each player's own computer." },
+  ]}
+/>
 
 ## Where to go next
 

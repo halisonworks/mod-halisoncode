@@ -6,11 +6,11 @@ description: Åtte små programmer fra startsiden i editoren å prøve og endre,
 Dette er eksemplene på startsiden i editoren. For å åpne et av dem skriver du `/halisoncode` i spillet, klikker på det
 under **Eksempler** og trykker **Åpne eksempel**. Du får et eget prosjekt: trykk Kjør, og endre det som du vil.
 
-:::note[Før du starter]
+## Før du starter
+
 De fleste eksemplene gir roboten blokker med `agent.setItem`. Det krever kreativ modus eller spilleregelen
 `halisoncode:free_items`. I overlevelse høyreklikker du på roboten og legger blokkene i den selv, og tar bort
 linjene med `agent.setItem`. **To roboter** trenger også en robot som heter Miner: `/robot spawn Miner`.
-:::
 
 ## Eksemplene
 

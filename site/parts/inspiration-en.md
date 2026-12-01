@@ -6,11 +6,11 @@ description: Eight small programs from the editor's home screen to try and chang
 These are the examples on the editor's home screen. To open one, type `/halisoncode` in the game, click it under
 **Examples**, and press **Open Example**. You get a project of your own: press Run, then change it as you like.
 
-:::note[Before you start]
+## Before you start
+
 Most examples give the robot its blocks with `agent.setItem`. That needs creative mode, or the game rule
 `halisoncode:free_items`. In survival, right-click the robot to put the blocks in yourself, and take out the
 `agent.setItem` lines. **Two robots** also needs a robot called Miner: `/robot spawn Miner`.
-:::
 
 ## The examples
 

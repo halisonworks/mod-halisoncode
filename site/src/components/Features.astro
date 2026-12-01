@@ -1,0 +1,58 @@
+---
+// The four points on the home page: an icon from Lucide (lucide.dev), a title and a sentence, in a plain grid with
+// no boxes and no accent color. Every item starts at the same height, so the rows line up.
+import Blocks from "@lucide/astro/icons/blocks";
+import Bot from "@lucide/astro/icons/bot";
+import StepForward from "@lucide/astro/icons/step-forward";
+import School from "@lucide/astro/icons/school";
+
+const icons = { blocks: Blocks, bot: Bot, step: StepForward, school: School };
+
+interface Props {
+    items: { icon: keyof typeof icons; title: string; text: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+<ul class="features not-content">
+    {items.map(({ icon, title, text }) => {
+        const Icon = icons[icon];
+        return (
+            <li>
+                <Icon size={24} stroke-width={1.75} aria-hidden="true" />
+                <h3>{title}</h3>
+                <p>{text}</p>
+            </li>
+        );
+    })}
+</ul>
+
+<style>
+    .features {
+        list-style: none;
+        margin: 2rem 0 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+        gap: 2rem 2.5rem;
+        align-items: start;
+    }
+    .features li {
+        margin: 0;
+    }
+    .features svg {
+        display: block;
+        color: var(--sl-color-white);
+        margin-bottom: 0.5rem;
+    }
+    .features h3 {
+        margin: 0 0 0.25rem;
+        font-size: var(--sl-text-lg);
+        color: var(--sl-color-white);
+    }
+    .features p {
+        margin: 0;
+        color: var(--sl-color-gray-2);
+    }
+</style>
