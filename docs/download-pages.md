@@ -2,7 +2,8 @@
 
 Text for issue #277. Nothing here is published. The owner approved the text for now on 2026-11-24, and approves the
 final text and the pictures before publishing. Added on 2026-11-30, not yet approved: the part for teachers and
-servers, the app, and H in the install steps. Modrinth and CurseForge get the same text, in English only. Change it
+servers, the app, and H in the install steps. Added on 2026-12-01, not yet approved: the part for players who know
+Minecraft Education. Modrinth and CurseForge get the same text, in English only. Change it
 here before changing a page.
 
 ## Fields
@@ -32,13 +33,27 @@ JavaScript or Python. Press Run, and the robot does it in the game.
 - React when you type in the chat, when you break a block, or when redstone changes.
 - Work together with your other robots, when the world allows more than one.
 
+**If you know Minecraft Education**
+
+Minecraft Education has Code Builder, where you program the Agent in MakeCode. Halison Code brings the same way of
+coding to Minecraft Java Edition.
+
+- Kintro does the job of the Agent, and the calls have the same names as in MakeCode for Minecraft: `agent.move`,
+  `agent.place`, `agent.setItem` and the rest. A program from a lesson looks the same here.
+- The editor works like MakeCode: blocks of the same kind, JavaScript, and Python as MakeCode writes it (`agent.set_item`).
+  You can switch between them in the same project.
+- Projects from MakeCode for Minecraft open in the editor, from a `.mkcd` file or a share link. A short report lists
+  the calls Halison Code does not know yet, so you can see what to change.
+- Allow, Deny and Border blocks work as in Minecraft Education: they decide where players without building rights,
+  and their robots, may build and go.
+
+Not everything is the same. Some MakeCode calls are still missing, and Halison Code has calls of its own, for example
+for several robots. The "say" block shows the message only to you, not to everybody.
+
 **For teachers and servers**
 
-- Allow, Deny and Border blocks, as in Minecraft Education, decide where players without building rights and their
-  robots may build and go.
-- Projects from MakeCode for Minecraft open in the editor, from a file or a share link. A report lists the calls
-  Halison Code does not know yet.
-- The game rule `halisoncode:enabled` switches Halison Code off in a world without removing the mod.
+Ops give building rights with `/halisoncode builder add <player>`. The game rule `halisoncode:enabled` switches
+Halison Code off in a world without removing the mod.
 
 **Where your code runs**
 
