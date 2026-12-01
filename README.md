@@ -47,7 +47,7 @@ You write a program for your robot, Kintro, in an editor in your browser, in the
 robot does it in your world: it walks, builds, digs, crafts and fills chests.
 
 > [!NOTE]
-> Halison Code is a pre-release (0.0.6) for testing. Up to 0.0.5 it was called Codeling; robots and projects from
+> Halison Code is a pre-release (0.1.0) for testing. Up to 0.0.5 it was called Codeling; robots and projects from
 > then are not carried over.
 
 ## ✨ What you can do
