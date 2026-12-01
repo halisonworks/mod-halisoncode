@@ -10,7 +10,7 @@
     "fabric-gametest": ["halisoncode.gametest.RobotGameTests", "halisoncode.gametest.RelayGameTests", "halisoncode.gametest.RobotPerformanceGameTests",
       "halisoncode.gametest.MultiRobotGameTests", "halisoncode.gametest.SavedRobotGameTests"],
     "fabric-client-gametest": ["halisoncode.gametest.RobotClientGameTest", "halisoncode.gametest.EditorEndToEndClientGameTest",
-      "halisoncode.gametest.EditorPortClientGameTest"],
+      "halisoncode.gametest.EditorPortClientGameTest", "halisoncode.gametest.GalleryClientGameTest"],
     "client": ["halisoncode.gametest.FabricClientSmoke"]
   },
   "mixins": ["halisoncode-gametest.mixins.json"],
