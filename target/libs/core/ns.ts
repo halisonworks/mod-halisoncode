@@ -6,6 +6,7 @@
 namespace agent {
     /**
      * Why follow path stopped, to compare with what it answers.
+     * For example: in an if, compare what agent follow path answers with junction, and turn the robot before you follow on.
      * @param stop the reason, eg: PathStop.Junction
      */
     //% shim=TD_ID blockId=agent_path_stop block="%stop"
@@ -16,6 +17,7 @@ namespace agent {
 
     /**
      * A liquid, to compare with what detect liquid answers.
+     * For example: in an if, check whether agent detect liquid forward equals lava, and stop the robot before it walks in.
      * @param liquid the liquid, eg: Liquid.Lava
      */
     //% shim=TD_ID blockId=agent_liquid block="%liquid"
@@ -31,6 +33,7 @@ namespace agent {
 
     /**
      * Walk or fly to a position by itself, around walls and through wooden doors.
+     * For example: agent move to ~10 ~0 ~0 sends the robot ten blocks east, finding its own way around walls.
      * @param position where to go, eg: pos(0, 0, 5)
      */
     //% blockId=agent_move_to_statement block="agent move to %position=positions_pos"
@@ -41,6 +44,7 @@ namespace agent {
 
     /**
      * Walk or fly home by itself, the same way as move to.
+     * For example: put agent go home at the end of your mining program, so the robot walks back by itself when done.
      */
     //% blockId=agent_go_home_statement block="agent go home"
     //% group="Movement" weight=95 blockAliasFor="agent.goHome"
@@ -50,6 +54,7 @@ namespace agent {
 
     /**
      * Walk or fly to another of your robots, the same way as move to, and stop on a free block next to it.
+     * For example: agent go to robot Miner makes your robot walk over and stop next to Miner, ready to help.
      * @param robot which of your robots to go to
      */
     //% blockId=agent_go_to_robot_statement block="agent go to %robot=robots_get"
@@ -60,6 +65,7 @@ namespace agent {
 
     /**
      * Walk along a path of one kind of block (dirt path, gravel, planks, ...) until it ends or splits.
+     * For example: agent follow path of gravel walks the robot along your gravel road until it ends or splits.
      * @param block the path block, eg: Block.Gravel
      * @param side the side to keep to, eg: TurnDirection.Left
      */
@@ -72,6 +78,7 @@ namespace agent {
 
     /**
      * Put items from the robot into the container next to it, as a hopper would.
+     * For example: after mining, agent store items forward from slot 0 puts everything the robot carries into the chest in front.
      * @param direction where the container is, eg: SixDirection.Forward
      * @param slot robot slot 1 to 27, or 0 for all slots, eg: 0
      */
@@ -84,6 +91,7 @@ namespace agent {
 
     /**
      * Take items from one stack in the container next to the robot.
+     * For example: agent take items forward from slot 1 amount 16 takes 16 items from the first stack of the chest in front.
      * @param direction where the container is, eg: SixDirection.Forward
      * @param slot container slot, or 0 for the first stack, eg: 0
      * @param count how many at most, eg: 64
@@ -97,6 +105,7 @@ namespace agent {
 
     /**
      * Take one kind of item from any slot of the container next to the robot.
+     * For example: agent take from forward item cobblestone amount 32 fetches 32 cobblestone from the chest before the robot builds.
      * @param direction where the container is, eg: SixDirection.Forward
      * @param item what to take, eg: Item.Cobblestone
      * @param count how many at most, eg: 64
@@ -110,6 +119,7 @@ namespace agent {
 
     /**
      * Craft an item from the robot's own inventory, like a player.
+     * For example: when the robot has oak logs, agent craft oak planks amount 4 turns them into planks to build with.
      * @param item what to make, eg: Item.OakPlanks
      * @param count how many at least, eg: 4
      */
@@ -122,6 +132,7 @@ namespace agent {
 
     /**
      * Cut stone with the stonecutter next to the robot, from the robot's own inventory.
+     * For example: with a stonecutter next to it, agent stonecut stone bricks amount 4 makes stone bricks from the robot's stone.
      * @param item what to make, eg: Item.StoneBricks
      * @param count how many at least, eg: 4
      */
@@ -172,6 +183,7 @@ namespace positions {
 
 /**
  * A position relative to your feet, with world axes: x east, y up, z south. Like ~ in commands.
+ * For example: use ~0 ~3 ~0 in place to put a block three blocks above your feet, wherever you stand.
  * @param x blocks east, eg: 0
  * @param y blocks up, eg: 0
  * @param z blocks south, eg: 0
@@ -184,6 +196,7 @@ function pos(x: number, y: number, z: number): Position {
 
 /**
  * A position that turns with you: x to your left, y up, z forward. Like ^ in commands.
+ * For example: use ^0 ^0 ^2 in place to put a block two steps in front of you, whichever way you face.
  * @param x blocks to the left, eg: 0
  * @param y blocks up, eg: 0
  * @param z blocks forward, eg: 0
@@ -197,6 +210,7 @@ function posLocal(x: number, y: number, z: number): Position {
 /**
  * A position from where you stand and face, as MakeCode's camera position: x to your right, y up, z forward. Looking
  * up or down does not change it. The same place as posLocal with x to the left.
+ * For example: use camera 1 0 3 in place to put a block three steps ahead and one to your right.
  * @param x blocks to the right, eg: 0
  * @param y blocks up, eg: 0
  * @param z blocks forward, eg: 0
@@ -209,6 +223,7 @@ function posCamera(x: number, y: number, z: number): Position {
 
 /**
  * A fixed position in the world.
+ * For example: use world 100 64 -20 in agent move to so the robot always walks to the same village well.
  * @param x world x, eg: 0
  * @param y world y, eg: 64
  * @param z world z, eg: 0
@@ -279,6 +294,7 @@ namespace blocks {
 namespace control {
     /**
      * Stop the program with a message when a condition is false, to check that the program did what it should.
+     * For example: after the robot builds, check blocks placed = 10 or stop with "Missing blocks!" to test that the wall is complete.
      * @param condition what must be true, eg: true
      * @param message what to show when it is false, eg: "check failed"
      */
@@ -292,6 +308,7 @@ namespace control {
 
     /**
      * Stop the program with a message when a condition is false, to check that the program did what it should.
+     * For example: after the robot builds, check blocks placed = 10 or stop with "Missing blocks!" to test that the wall is complete.
      * @param condition what must be true, eg: true
      * @param message what to show when it is false, eg: "check failed"
      */
@@ -301,6 +318,7 @@ namespace control {
 
     /**
      * Stop the program with an error message.
+     * For example: in an if, stop with error "No more blocks" when the robot has nothing left to build with, so you know why it stopped.
      * @param message what went wrong, eg: "something went wrong"
      */
     //% blockId=control_fail block="stop with error %message"
