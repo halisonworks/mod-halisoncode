@@ -286,6 +286,31 @@ namespace blocks {
     export function block(block: Block): number {
         return block;
     }
+
+    /**
+     * A block from its number, as MakeCode's block by id: the old Minecraft id, such as 5 for planks. The number is
+     * only checked when a call uses it; one with no Java block stops the program with an error.
+     * For example: place block by id 20 at ~0 ~0 ~2 to place glass by its number from an old tutorial.
+     * @param id the block's number, eg: 1
+     */
+    //% blockId=blocks_block_by_id block="block by id %id"
+    //% weight=63
+    export function blockById(id: number): number {
+        return id;
+    }
+
+    /**
+     * A block with a data value, as MakeCode's block with data: data picks the variant, such as 1 for spruce planks.
+     * A data value with no Java block stops the program with an error when a call uses it.
+     * For example: place oak planks with data 2 at ~0 ~0 ~2 to place birch planks.
+     * @param block the block, eg: Block.OakPlanks
+     * @param data the variant, eg: 0
+     */
+    //% blockId=blocks_block_with_data block="%block=halisoncode_block|with data %data"
+    //% weight=61
+    export function blockWithData(block: number, data: number): number {
+        return (block & 0xFFFF) | (data << 16);
+    }
 }
 
 // Issue #221. MakeCode Python turns `assert x, "text"` into control.assert and `raise Error("text")` into control.fail,

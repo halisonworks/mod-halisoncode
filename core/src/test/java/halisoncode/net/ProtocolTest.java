@@ -171,6 +171,8 @@ class ProtocolTest {
         assertEquals(new RobotCommand(RobotCommand.Op.RELATIVE_TO_WORLD, 0, -1, 2), sim("positions.toWorld", "[1,0,-1,2]"));
         assertEquals(new RobotCommand(RobotCommand.Op.LOCAL_TO_WORLD, 1, 0, 3), sim("positions.toWorld", "[2,1,0,3]"));
         assertEquals(new RobotCommand(RobotCommand.Op.GROUND_POSITION, 5, 90, -7), sim("positions.groundPosition", "[5,90,-7]"));
+        assertEquals(new RobotCommand(RobotCommand.Op.TEST_FOR_BLOCK, 11, 5, 90, -7, 0, 0, null), sim("blocks.testForBlock", "[11,5,90,-7]"));
+        assertEquals(new RobotCommand(RobotCommand.Op.BLOCK_BY_NAME, 0, 0, 0, "glass"), sim("blocks.blockByName", "[\"glass\"]"));
         assertEquals(new RobotCommand(RobotCommand.Op.FIND_BLOCK, 17, 16), sim("agent.findNearest", "[17,16]"));
         assertEquals(new RobotCommand(RobotCommand.Op.FIND_CATEGORY, 2, 32), sim("agent.findNearestCategory", "[2,32]"));
         assertEquals(new RobotCommand(RobotCommand.Op.SAY, 0, 0, 0, "Hello!"), sim("agent.say", "[\"Hello!\"]"));

@@ -22,6 +22,21 @@ class BlockIdsTest {
         assertEquals(1, BlockIds.data(BlockIds.byName("GRANITE")));
     }
 
+    // Issue #512: blockByName takes a Java id with or without its namespace, or a name from the editor's block list.
+    @Test
+    void looksBlocksUpByName() {
+        int planks = BlockIds.byName("OAK_PLANKS");
+        for (String name : new String[] {"oak_planks", "minecraft:oak_planks", "Minecraft:Oak_Planks", "OakPlanks", "oak planks", " OAK_PLANKS "}) {
+            assertEquals(planks, BlockIds.lookup(name), name);
+        }
+        assertEquals(BlockIds.byName("GRASS"), BlockIds.lookup("grass_block"));
+        assertEquals(BlockIds.byName("GRASS"), BlockIds.lookup("Grass"));
+        assertEquals(0, BlockIds.lookup("air"));
+        assertEquals(BlockIds.UNKNOWN, BlockIds.lookup("sculk"));
+        assertEquals(BlockIds.UNKNOWN, BlockIds.lookup(""));
+        assertEquals("no Java block for id 5 with data 9", BlockIds.unknown(5 | 9 << 16));
+    }
+
     @Test
     void unknownBlocksFallBack() {
         assertEquals(BlockIds.UNKNOWN, BlockIds.fromModern("minecraft:sculk"));

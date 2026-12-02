@@ -4,6 +4,7 @@ import halisoncode.platform.Platform;
 import halisoncode.HalisonCode;
 import halisoncode.Permission;
 import halisoncode.log.Log;
+import halisoncode.robot.BlockIds;
 import halisoncode.robot.Positions;
 import halisoncode.robot.Result;
 import halisoncode.robot.RobotCamera;
@@ -20,6 +21,7 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -133,7 +135,7 @@ public final class ServerRelay {
                     Protocol.Cmd cmd = Protocol.cmd(msg);
                     SESSIONS.touch(owner, cmd.run(), now);
                     RobotLinks.Key key = new RobotLinks.Key(owner, cmd.robot());
-                    if (toWorld(player, cmd, out) || ground(player, cmd, out) || PlayerApi.submit(player, cmd, out)) return;
+                    if (toWorld(player, cmd, out) || ground(player, cmd, out) || blocks(player, cmd, out) || PlayerApi.submit(player, cmd, out)) return;
                     // Issue #51: the rest needs a robot.
                     require(player, Permission.ROBOT);
                     if (cmd.command().isBuilding()) require(player, Permission.BUILD);
@@ -199,6 +201,30 @@ public final class ServerRelay {
         while (pos.getY() >= bottom && !isGround(level, pos)) pos.move(Direction.DOWN);
         if (pos.getY() < bottom) throw new RobotException(Result.Code.OUT_OF_RANGE, "there is no ground under x=" + c.a() + " z=" + c.c());
         reply(player.getGameProfile().name(), cmd, Result.ok(java.util.List.of(pos.getX(), pos.getY() + 1, pos.getZ())), out);
+        return true;
+    }
+
+    /**
+     * blocks.testForBlock and blockByName (issue #512): they only read a loaded block or look a name up, so they belong
+     * to no permission level (docs/permission-levels.md) and are answered at once. testForBlock reads the owner's
+     * dimension, loaded chunks only, and compares the block, not its state: water of any depth is water.
+     */
+    private static boolean blocks(ServerPlayer player, Protocol.Cmd cmd, Consumer<String> out) throws RobotException {
+        RobotCommand c = cmd.command();
+        if (c.op() != RobotCommand.Op.TEST_FOR_BLOCK && c.op() != RobotCommand.Op.BLOCK_BY_NAME) return false;
+        if (cmd.run() != RobotManager.queue(player.getUUID()).run()) throw new RobotException(Result.Code.STOPPED, "run " + cmd.run() + " is no longer active");
+        Object value;
+        if (c.op() == RobotCommand.Op.BLOCK_BY_NAME) {
+            int code = BlockIds.lookup(c.text());
+            if (code == BlockIds.UNKNOWN) throw new RobotException(Result.Code.BAD_ARGS, "no block is called \"" + c.text() + "\"");
+            value = code;
+        } else {
+            net.minecraft.server.level.ServerLevel level = halisoncode.McCompat.level(player);
+            BlockPos pos = new BlockPos(c.b(), c.c(), c.d());
+            if (!level.isLoaded(pos)) throw new RobotException(Result.Code.UNLOADED, "x=" + c.b() + " z=" + c.d() + " is in an unloaded chunk");
+            value = BlockIds.fromModern(BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).toString()) == c.a();
+        }
+        reply(player.getGameProfile().name(), cmd, Result.ok(value), out);
         return true;
     }
 

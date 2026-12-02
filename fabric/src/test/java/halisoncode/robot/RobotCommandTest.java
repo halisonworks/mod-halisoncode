@@ -79,6 +79,12 @@ class RobotCommandTest {
         assertEquals(Result.Code.OUT_OF_RANGE, rejected("positions.toWorld", 1, 30_000_001, 0, 0));
         assertEquals(Result.Code.BAD_ARGS, rejected("positions.groundPosition", 1, 2));
         assertEquals(Result.Code.OUT_OF_RANGE, rejected("positions.groundPosition", 30_000_001, 64, 0));
+        // Issue #512: a block code with no Java block is refused by name; air may be tested for.
+        assertEquals(Result.Code.BAD_ARGS, rejected("blocks.testForBlock", 5 | 9 << 16, 0, 64, 0));
+        assertEquals(Result.Code.BAD_ARGS, rejected("blocks.testForBlock", 1, 0, 64));
+        assertEquals(Result.Code.OUT_OF_RANGE, rejected("blocks.testForBlock", 0, 0, 30_000_001, 0));
+        assertEquals(Result.Code.BAD_ARGS, rejected("blocks.blockByName", 5));
+        assertEquals(Result.Code.BAD_ARGS, rejected("blocks.blockByName", "s".repeat(RobotCommand.MAX_BLOCK_NAME + 1)));
     }
 
     // Issue #71: slot 0 means all slots (storeItems) or the first stack (takeItems); items are block codes, never air.
