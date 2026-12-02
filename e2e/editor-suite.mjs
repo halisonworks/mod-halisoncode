@@ -29,7 +29,7 @@
 //      and a report of those calls.
 // The relay token stays in this process (lib/relay.mjs). Output: progress lines, then one summary line.
 import { chromium } from "playwright-core";
-import { mkdirSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { startRelay, URL_PATTERN } from "./lib/relay.mjs";
@@ -1180,7 +1180,33 @@ async function brandingSection(page) {
     check(!/microsoft makecode/i.test(text), "about box", `says Microsoft MakeCode: ${text.replace(/\s+/g, " ")}`);
 }
 
+// The relay serves target/built/packaged, which only `npm run staticpkg` writes. An older package than the target's
+// sources would test yesterday's editor against today's block programs, so stop with what to run instead.
+function newest(path) {
+    if (!existsSync(path)) return 0;
+    const stat = statSync(path);
+    if (!stat.isDirectory()) return stat.mtimeMs;
+    return Math.max(0, ...readdirSync(path).map(name => newest(join(path, name))));
+}
+
+function packagedEditorIsCurrent() {
+    const target = join(here, "..", "target");
+    const packaged = join(target, "built", "packaged", "target.js");
+    if (!existsSync(packaged)) {
+        console.log("FAIL packaged editor: target/built/packaged is missing; run npm run build and npm run staticpkg in target/");
+        return false;
+    }
+    const sources = ["sim", "libs", "locales", "editor", "theme", "pxtarget.json"].map(p => join(target, p));
+    const changed = Math.max(...sources.map(newest));
+    if (changed > statSync(packaged).mtimeMs) {
+        console.log("FAIL packaged editor: target/built/packaged is older than the target's sources; run npm run build and npm run staticpkg in target/");
+        return false;
+    }
+    return true;
+}
+
 async function main() {
+    if (!packagedEditorIsCurrent()) process.exit(1);
     mkdirSync(shots, { recursive: true });
     step(`starting the standalone relay on port ${port}`);
     const relay = await startRelay(port);
