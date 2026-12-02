@@ -7,6 +7,8 @@
 //   3. Hover texts (issue #383): every description and parameter text pxt writes for our own API in
 //      target/libs/core/_locales/core-jsdoc-strings.json has an entry in
 //      target/locales/nb/halisoncode/core-jsdoc-strings.json. pxt's own lists, text and maths are left out.
+//   4. Examples (issue #383): the hover text of every block of ours has a use case, "For example: ..." in English and
+//      "For eksempel: ..." in Norwegian. Pickers whose block is only their field (such as "%item") are left out.
 // Prints the missing labels and exits 1 when there is one.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -41,8 +43,16 @@ const PXT_OWN = new Set(["Array", "Array@type", "Boolean", "Infinity", "Math", "
 const hoverKeys = Object.keys(jsdoc).filter(key => !PXT_OWN.has(key.split("|")[0].split(".")[0]) && jsdoc[key].trim());
 for (const key of hoverKeys) if (!jsdocStrings[key]?.trim()) missing.push(`target/locales/nb/halisoncode/core-jsdoc-strings.json: ${JSON.stringify(key)}`);
 
+const namespaces = new Set(Object.keys(jsdoc).map(key => key.split("|")[0]).filter(key => Object.keys(jsdoc).some(k => k.startsWith(key + "."))));
+const exampleKeys = Object.keys(ours).filter(key => key.endsWith("|block")).map(key => key.slice(0, -"|block".length))
+    .filter(key => key in jsdoc && !namespaces.has(key) && !PXT_OWN.has(key.split(".")[0]) && !/^%\w+$/.test(ours[key + "|block"]));
+for (const key of exampleKeys) {
+    if (!jsdoc[key].includes("For example: ")) missing.push(`target/sim/api.ts or target/libs/core/ns.ts: ${key} has no "For example: " in its doc comment`);
+    else if (!jsdocStrings[key]?.includes("For eksempel: ")) missing.push(`target/locales/nb/halisoncode/core-jsdoc-strings.json: ${key} has no "For eksempel: "`);
+}
+
 if (missing.length) {
-    console.error(`check-block-texts: ${missing.length} block labels or hover texts have no Norwegian text:\n  ${missing.join("\n  ")}`);
+    console.error(`check-block-texts: ${missing.length} block labels, hover texts or examples are missing:\n  ${missing.join("\n  ")}`);
     process.exit(1);
 }
-console.log(`check-block-texts: ok (${pxtLabels.size} pxt labels, ${blockKeys.length} of our block labels, ${hoverKeys.length} of our hover texts)`);
+console.log(`check-block-texts: ok (${pxtLabels.size} pxt labels, ${blockKeys.length} of our block labels, ${hoverKeys.length} of our hover texts, ${exampleKeys.length} examples)`);
