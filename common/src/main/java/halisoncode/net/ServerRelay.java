@@ -94,6 +94,7 @@ public final class ServerRelay {
         SESSIONS.remove(owner);
         INBOXES.remove(owner);
         PlayerApi.playerLeft(owner);
+        WorldBuilds.playerLeft(owner);
         PlayerEvents.ended(owner);
         RobotManager.stop(owner, "the player left the game");
     }
@@ -102,6 +103,7 @@ public final class ServerRelay {
         SESSIONS.clear();
         INBOXES.clear();
         PlayerApi.serverStopped();
+        WorldBuilds.serverStopped();
         PlayerEvents.serverStopped();
     }
 
@@ -135,7 +137,8 @@ public final class ServerRelay {
                     Protocol.Cmd cmd = Protocol.cmd(msg);
                     SESSIONS.touch(owner, cmd.run(), now);
                     RobotLinks.Key key = new RobotLinks.Key(owner, cmd.robot());
-                    if (toWorld(player, cmd, out) || ground(player, cmd, out) || blocks(player, cmd, out) || PlayerApi.submit(player, cmd, out)) return;
+                    if (toWorld(player, cmd, out) || ground(player, cmd, out) || blocks(player, cmd, out) || PlayerApi.submit(player, cmd, out)
+                            || WorldBuilds.submit(player, cmd, out)) return;
                     // Issue #51: the rest needs a robot.
                     require(player, Permission.ROBOT);
                     if (cmd.command().isBuilding()) require(player, Permission.BUILD);
@@ -294,6 +297,7 @@ public final class ServerRelay {
     public static void tick(MinecraftServer server) {
         tickInboxes(server);
         PlayerApi.tick();
+        WorldBuilds.tick(server);
         PlayerEvents.tick(server);
         for (Map.Entry<UUID, Sessions.Session> e : SESSIONS.expire(server.getTickCount())) {
             PlayerEvents.ended(e.getKey());

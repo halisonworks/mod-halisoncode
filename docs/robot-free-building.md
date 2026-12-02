@@ -122,3 +122,17 @@ calls need a robot.
 
 The owner approved decisions 1 to 6 as written on 2026-12-02. #511 and #512 can start; the first `world` call adds
 the `player queue` route to the capability contract and the test matrix above to the GameTests.
+
+## Built
+
+#512 built `blocks.replace`, `clone`, `cloneFiltered` and `print` on these rules (`WorldBuilds`), with the route
+"player build queue" in decision 5 of the capability contract. Three details the decisions left open:
+
+- Liquids are not placed or broken by hand in the game, so a world call sets or clears water and lava after the
+  spawn protection, world border and Allow and Deny checks, without the claim mods' break and place events.
+- Clone copies block states (facing, half, and so on), never the contents of chests and other block entities: that
+  would copy items. A block with no item form (fire, a portal) is not placed and is counted as not changed.
+- The GameTests `worldCallsBuildWithoutARobot`, `worldCallsFollowGameModeAndLevel` and
+  `worldCallsKeepToRangeAndProtection` cover the matrix rows for creative, survival with and without free items,
+  adventure, the level, range, volume, a Deny block and a level taken away during a call. Two players building at
+  once, spawn protection and a disconnect during a build are not yet GameTests.

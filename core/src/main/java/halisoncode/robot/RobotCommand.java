@@ -30,7 +30,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * {@code a, b, c} = the north-west floor corner, {@code d} = width (x), {@code e} = length (z), {@code f} = seed,
  * {@code g} = wall block, {@code h} = floor block.
  */
-public record RobotCommand(Op op, int a, int b, int c, int d, int e, int f, int g, int h, String text) {
+public record RobotCommand(Op op, int a, int b, int c, int d, int e, int f, int g, int h, String text, List<Integer> more) {
     public enum Op {
         MOVE, TURN, PLACE, DESTROY, DETECT, INSPECT, SET_SLOT, GET_ITEM_COUNT, GET_ITEM_SPACE, SET_ITEM,
         COLLECT_ALL, DROP, DROP_ALL, TRANSFER, SET_ASSIST, SET_GRAVITY, GET_POSITION, GET_ORIENTATION,
@@ -42,6 +42,20 @@ public record RobotCommand(Op op, int a, int b, int c, int d, int e, int f, int 
         TEST_FOR_BLOCK,
         /** blocks.blockByName (issue #512): {@code text} = the name; answered at once from {@link BlockIds#lookup}, never queued. */
         BLOCK_BY_NAME,
+        /**
+         * The world calls (issue #512): they change blocks without a robot, as the player, through WorldBuilds and the
+         * player's build queue (docs/robot-free-building.md). blocks.replace: {@code a, b, c} and {@code d, e, f} = the
+         * corners, {@code g} = the new block, {@code h} = the old block.
+         */
+        REPLACE,
+        /**
+         * blocks.clone and cloneFiltered: {@code a, b, c} and {@code d, e, f} = the source corners, {@code more} = the
+         * destination's lowest corner x, y, z and the mode; {@code g} = the block to copy ({@link #ANY_BLOCK} for every
+         * block), {@code h} = the mask.
+         */
+        CLONE,
+        /** blocks.print: {@code a, b, c} = where the text starts, {@code d} = the compass direction, {@code g} = the block, {@code text}. */
+        PRINT,
         /** agent.findNearest / findNearestCategory: {@code a} = block code or category, {@code b} = radius. */
         FIND_BLOCK, FIND_CATEGORY,
         /** agent.say: {@code text}, capped at {@link #MAX_SAY} characters, shown over the robot. */
@@ -124,6 +138,16 @@ public record RobotCommand(Op op, int a, int b, int c, int d, int e, int f, int 
     public static final int MAX_SAY = 80;
     /** blocks.blockByName: longer than any block id. */
     public static final int MAX_BLOCK_NAME = 64;
+    /** CloneMask in the editor: Replace copies air too, Masked leaves the destination where the source is air. */
+    public static final int CLONE_REPLACE = 0, CLONE_MASKED = 1;
+    /** CloneMode in the editor: Normal refuses an overlap, Force allows it, Move also clears the source. */
+    public static final int CLONE_NORMAL = 0, CLONE_FORCE = 1, CLONE_MOVE = 2;
+    /** cloneFiltered's block for clone: every block. */
+    public static final int ANY_BLOCK = -1;
+    /** CompassDirection in the editor: North 0, East 1, South 2, West 3. */
+    public static final int COMPASS_DIRECTIONS = 4;
+    /** blocks.print: at most this many letters; the 32-block range around the player limits it more. */
+    public static final int MAX_PRINT = 32;
     /** player.say: vanilla's own limit for a chat line. */
     public static final int MAX_PLAYER_SAY = 256;
     /** A double chest; modded containers with more slots are reached with slot 0 (the first stack). */
@@ -172,6 +196,11 @@ public record RobotCommand(Op op, int a, int b, int c, int d, int e, int f, int 
     /** Whether the /robot commands use the word {@code name} themselves. */
     public static boolean reservedName(String name) {
         return RESERVED_NAMES.contains(name.toLowerCase(java.util.Locale.ROOT));
+    }
+
+    /** Every command but clone has no more than {@code a} to {@code h} and {@code text}. */
+    public RobotCommand(Op op, int a, int b, int c, int d, int e, int f, int g, int h, String text) {
+        this(op, a, b, c, d, e, f, g, h, text, List.of());
     }
 
     public RobotCommand(Op op, int a, int b, int c, int d, int e, int f, String text) {
@@ -484,6 +513,51 @@ public record RobotCommand(Op op, int a, int b, int c, int d, int e, int f, int 
                 }
                 return new RobotCommand(Op.BLOCK_BY_NAME, 0, 0, 0, name);
             }
+            case "blocks.replace" -> {
+                arity(op, args, 8);
+                int block = block(args.get(0));
+                int old = integer(args.get(1), "old block");
+                if (BlockIds.toModern(old) == null) throw new RobotException(Result.Code.BAD_ARGS, BlockIds.unknown(old));
+                return world(new RobotCommand(Op.REPLACE, coordinate(args.get(2), "x"), coordinate(args.get(3), "y"), coordinate(args.get(4), "z"),
+                        coordinate(args.get(5), "x"), coordinate(args.get(6), "y"), coordinate(args.get(7), "z"), block, old, null));
+            }
+            case "blocks.clone", "blocks.cloneFiltered" -> {
+                // clone: begin, end, destination, mask, mode; cloneFiltered: begin, end, destination, block, mode.
+                arity(op, args, 11);
+                boolean filtered = op.equals("blocks.cloneFiltered");
+                int[] at = new int[9];
+                for (int i = 0; i < 9; i++) at[i] = coordinate(args.get(i), i % 3 == 0 ? "x" : i % 3 == 1 ? "y" : "z");
+                int filter = ANY_BLOCK, mask = CLONE_MASKED;
+                if (filtered) {
+                    filter = integer(args.get(9), "block");
+                    if (BlockIds.toModern(filter) == null) throw new RobotException(Result.Code.BAD_ARGS, BlockIds.unknown(filter));
+                } else {
+                    mask = integer(args.get(9), "mask");
+                    if (mask != CLONE_REPLACE && mask != CLONE_MASKED) throw new RobotException(Result.Code.BAD_ARGS, "mask must be 0 (replace) or 1 (masked)");
+                }
+                int mode = integer(args.get(10), "mode");
+                if (mode < CLONE_NORMAL || mode > CLONE_MOVE) throw new RobotException(Result.Code.BAD_ARGS, "mode must be 0 (normal), 1 (force) or 2 (move)");
+                RobotCommand c = new RobotCommand(Op.CLONE, at[0], at[1], at[2], at[3], at[4], at[5], filter, mask, null, List.of(at[6], at[7], at[8], mode));
+                int[] to = WorldShapes.destination(c);
+                for (int i = 3; i < 6; i++) {
+                    if (Math.abs((long) to[i]) > Positions.MAX_COORDINATE) throw new RobotException(Result.Code.OUT_OF_RANGE, "the destination must be within " + Positions.MAX_COORDINATE);
+                }
+                if (mode == CLONE_NORMAL && WorldShapes.overlap(WorldShapes.box(c), to)) {
+                    throw new RobotException(Result.Code.BAD_ARGS, "the source and the destination overlap; use the mode force or move");
+                }
+                return world(c);
+            }
+            case "blocks.print" -> {
+                arity(op, args, 6);
+                if (!(args.get(0) instanceof String text)) throw new RobotException(Result.Code.BAD_ARGS, "text must be a string");
+                if (text.isEmpty() || text.length() > MAX_PRINT) throw new RobotException(Result.Code.OUT_OF_RANGE, "text must be 1 to " + MAX_PRINT + " characters");
+                int block = block(args.get(1));
+                if (block == 0) throw new RobotException(Result.Code.BAD_ARGS, "print needs a block, not air");
+                int direction = integer(args.get(5), "direction");
+                if (direction < 0 || direction >= COMPASS_DIRECTIONS) throw new RobotException(Result.Code.BAD_ARGS, "direction must be 0 (north), 1 (east), 2 (south) or 3 (west)");
+                return world(new RobotCommand(Op.PRINT, coordinate(args.get(2), "x"), coordinate(args.get(3), "y"), coordinate(args.get(4), "z"),
+                        direction, 0, 0, block, 0, text));
+            }
             case "positions.toWorld" -> {
                 arity(op, args, 4);
                 int kind = integer(args.get(0), "kind");
@@ -501,6 +575,19 @@ public record RobotCommand(Op op, int a, int b, int c, int d, int e, int f, int 
             throw new RobotException(Result.Code.OUT_OF_RANGE, "at most " + MAX_FILL_VOLUME + " blocks at once");
         }
         return command;
+    }
+
+    // A world call's box may hold at most MAX_FILL_VOLUME blocks, as the robot's fill (docs/robot-free-building.md, decision 4).
+    private static RobotCommand world(RobotCommand command) throws RobotException {
+        if (RobotShapes.volume(WorldShapes.box(command)) > MAX_FILL_VOLUME) {
+            throw new RobotException(Result.Code.OUT_OF_RANGE, "at most " + MAX_FILL_VOLUME + " blocks at once");
+        }
+        return command;
+    }
+
+    /** The world calls (issue #512), which change blocks without a robot. */
+    public boolean isWorld() {
+        return op == Op.REPLACE || op == Op.CLONE || op == Op.PRINT;
     }
 
     // A block that has an item form, so the robot can place it, or 0 for air (clears).

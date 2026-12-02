@@ -1719,6 +1719,79 @@ namespace pxsim.blocks {
     }
 
     /**
+     * Replace every block of one kind with another in the box between two corners, as MakeCode's replace. No robot
+     * needed: you build yourself, in creative or with free items, within 32 blocks of where you stand. Protected
+     * blocks are left as they are, and the log says how many.
+     * For example: replace grass with sand from ~-5 ~-1 ~-5 to ~5 ~-1 ~5 to turn the lawn around you into a beach.
+     * @param newblock the block to put in, eg: Block.Sand
+     * @param oldblock the block to take away, eg: Block.Grass
+     * @param from one corner
+     * @param to the opposite corner
+     */
+    //% blockId=blocks_replace block="replace %oldblock|with %newblock|from %from=positions_pos|to %to=positions_pos"
+    //% newblock.shadow=halisoncode_block oldblock.shadow=halisoncode_block group="Without a robot" weight=50
+    export async function replaceAsync(newblock: number, oldblock: number, from: Position, to: Position): Promise<void> {
+        const p = await from.toWorldAsync();
+        const q = await to.toWorldAsync();
+        await agent.call("blocks.replace", [newblock, oldblock, p.x, p.y, p.z, q.x, q.y, q.z]);
+    }
+
+    /**
+     * Copy the blocks in a box to another place, as MakeCode's clone. The destination is the lowest corner of the
+     * copy. Masked leaves out air; Normal refuses a copy that overlaps the original, Force allows it, Move also clears
+     * the original. The contents of chests are not copied. No robot needed, as for replace.
+     * For example: clone from ~0 ~0 ~0 to ~4 ~4 ~4 into ~8 ~0 ~0 with replace and normal to build a second house next to the first.
+     * @param begin one corner of the original
+     * @param end the opposite corner
+     * @param destination the lowest corner of the copy
+     * @param mask which blocks to copy, eg: CloneMask.Replace
+     * @param mode what to do with the original, eg: CloneMode.Normal
+     */
+    //% blockId=blocks_clone block="clone from %begin=positions_pos|to %end=positions_pos|into %destination=positions_pos|mask %mask|mode %mode"
+    //% group="Without a robot" weight=49
+    export async function cloneAsync(begin: Position, end: Position, destination: Position, mask: CloneMask, mode: CloneMode): Promise<void> {
+        const p = await begin.toWorldAsync();
+        const q = await end.toWorldAsync();
+        const d = await destination.toWorldAsync();
+        await agent.call("blocks.clone", [p.x, p.y, p.z, q.x, q.y, q.z, d.x, d.y, d.z, mask, mode]);
+    }
+
+    /**
+     * Copy only the blocks of one kind in a box to another place, as MakeCode's clone filtered. Otherwise as clone.
+     * For example: clone only gold block from ~0 ~0 ~0 to ~6 ~6 ~6 into ~0 ~10 ~0 with normal to copy just the gold of a statue.
+     * @param begin one corner of the original
+     * @param end the opposite corner
+     * @param destination the lowest corner of the copy
+     * @param block the kind of block to copy, eg: Block.GoldBlock
+     * @param mode what to do with the original, eg: CloneMode.Normal
+     */
+    //% blockId=blocks_clone_filtered block="clone only %block|from %begin=positions_pos|to %end=positions_pos|into %destination=positions_pos|mode %mode"
+    //% block.shadow=halisoncode_block group="Without a robot" weight=48
+    export async function cloneFilteredAsync(begin: Position, end: Position, destination: Position, block: number, mode: CloneMode): Promise<void> {
+        const p = await begin.toWorldAsync();
+        const q = await end.toWorldAsync();
+        const d = await destination.toWorldAsync();
+        await agent.call("blocks.cloneFiltered", [p.x, p.y, p.z, q.x, q.y, q.z, d.x, d.y, d.z, block, mode]);
+    }
+
+    /**
+     * Write text with blocks, as MakeCode's print. The letters are 7 blocks high and stand upright from the position,
+     * one after the other in the direction. At most 32 characters; lowercase is written as uppercase. No robot needed,
+     * as for replace.
+     * For example: print "HI" of gold block at ~2 ~0 ~2 along east to write a sign you can read from the south.
+     * @param text what to write, eg: "HI"
+     * @param block the block, eg: Block.GoldBlock
+     * @param position the lower corner of the first letter
+     * @param direction the way the text runs, eg: CompassDirection.East
+     */
+    //% blockId=blocks_print block="print %text|of %block|at %position=positions_pos|along %direction"
+    //% block.shadow=halisoncode_block group="Without a robot" weight=47
+    export async function printAsync(text: string, block: number, position: Position, direction: CompassDirection): Promise<void> {
+        const p = await position.toWorldAsync();
+        await agent.call("blocks.print", [text, block, p.x, p.y, p.z, direction]);
+    }
+
+    /**
      * True if the block at a position is of this kind, as MakeCode's test for block. It reads your own world, in
      * loaded chunks only, and looks at the kind of block, not its state: water of any depth is water.
      * For example: if test for lava at ~0 ~-1 ~0, say "Hot!" to warn yourself before you step on lava.

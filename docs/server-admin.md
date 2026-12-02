@@ -114,7 +114,7 @@ so each time.
 | `ticksPerBlock` | 4 | 1 to 20 | Ticks a robot takes for one block of a walk |
 | `scanBlocksPerTick` | 8192 | 64 to 65536 | Blocks looked at by searches, measuring and building |
 | `pathNodesPerTick` | 1024 | 16 to 16384 | Steps of path searches |
-| `buildBlocksPerTick` | 256 | 1 to 4096 | Blocks set or cleared by fill, shapes and maze |
+| `buildBlocksPerTick` | 256 | 1 to 4096 | Blocks set or cleared by fill, shapes and maze, and by the calls that build without a robot (replace, clone, print) |
 | `messagesPerTick` | 64 | 4 to 1024 | Editor messages handled per player; the rest wait |
 | `queueLength` | 16 | 1 to 64 | Commands that may wait for one robot, and player calls for one player |
 

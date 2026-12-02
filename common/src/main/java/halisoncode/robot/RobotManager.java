@@ -107,6 +107,8 @@ public final class RobotManager {
     private static int scanLeft;
     private static int pathLeft;
     private static int buildLeft;
+    // Issue #512: blocks the robots set or cleared this tick; the players' own builds (WorldBuilds) get the rest.
+    private static int builtThisTick;
     private static TickCost lastTick = new TickCost(0, 0, 0, 0);
 
     /**
@@ -586,7 +588,7 @@ public final class RobotManager {
      * equal part of what is left, so what one does not use goes to the next. Who is first changes every tick.
      */
     private static int execute(MinecraftServer server) {
-        scanned = pathNodes = 0;
+        scanned = pathNodes = builtThisTick = 0;
         for (RobotEntity robot : STALE) {
             // Only an orphan still owns its items and drops them. Any other stale copy (an older save of a robot that
             // moved on, a structure-block copy) holds items that exist elsewhere, so dropping them would duplicate.
@@ -606,6 +608,11 @@ public final class RobotManager {
         List<List<RobotEntity>> players = new ArrayList<>(ready.values());
         int n = players.size(), turn = roundRobin++;
         int actions = limits.actionsPerTick(), scan = limits.scanBlocksPerTick(), path = limits.pathNodesPerTick(), build = limits.buildBlocksPerTick();
+        // Issue #512: a player building without a robot counts as one more player for the build budget, so robots never
+        // take all of it (docs/robot-free-building.md, decision 4).
+        int builders = halisoncode.net.WorldBuilds.active();
+        if (builders > 0) build -= Math.min(build, Limits.share(build, n + builders, 1) * builders);
+        int buildStart = build;
         long now = System.nanoTime(), end = now + limits.millisPerTick() * 1_000_000L;
         for (int i = 0; i < n && (i == 0 || now < end); i++, now = System.nanoTime()) {
             List<RobotEntity> robots = players.get(Math.floorMod(turn + i, n));
@@ -629,7 +636,13 @@ public final class RobotManager {
         }
         scanned = limits.scanBlocksPerTick() - scan;
         pathNodes = limits.pathNodesPerTick() - path;
+        builtThisTick = buildStart - build;
         return limits.actionsPerTick() - actions;
+    }
+
+    /** Blocks the robots set or cleared in this tick's {@link #execute}; WorldBuilds may use the rest of the budget. */
+    public static int builtThisTick() {
+        return builtThisTick;
     }
 
     // What the robot is to do now, or null.

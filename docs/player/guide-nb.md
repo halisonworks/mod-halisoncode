@@ -511,6 +511,10 @@ signals.send("lamp-red")
 | blokk med id (tall) | `blocks.blockById(20)` | En blokk fra det gamle Minecraft-nummeret sitt, for eksempel 20 for glass. |
 | (blokk) med data (tall) | `blocks.blockWithData(Block.OakPlanks, 2)` | En variant av en blokk, for eksempel bjørkeplanker. Et tall uten Java-blokk gir en feil når du bruker det. |
 | blokken som heter (tekst) | `blocks.blockByName("glass")` | En blokk fra navnet sitt, for eksempel `glass` eller `minecraft:glass`. |
+| erstatt (gammel blokk) med (ny blokk) fra (a) til (b) | `blocks.replace(Block.Sand, Block.Grass, pos(-5, -1, -5), pos(5, -1, 5))` | Bytter ut alle blokker av én type i boksen med en annen. Trenger ingen robot (se under). |
+| klon fra (a) til (b) inn i (c) maske (m) modus (m) | `blocks.clone(pos(0, 0, 0), pos(4, 4, 4), pos(8, 0, 0), CloneMask.Replace, CloneMode.Normal)` | Kopierer en boks; (c) er det laveste hjørnet av kopien. Uten luft hopper over luft, flytt tømmer også originalen. Innholdet i kister blir ikke kopiert. Trenger ingen robot. |
+| klon bare (blokk) fra (a) til (b) inn i (c) modus (m) | `blocks.cloneFiltered(pos(0, 0, 0), pos(6, 6, 6), pos(0, 10, 0), Block.GoldBlock, CloneMode.Normal)` | Kopierer bare én type blokk. Trenger ingen robot. |
+| skriv (tekst) med (blokk) ved (posisjon) mot (retning) | `blocks.print("HEI", Block.GoldBlock, pos(2, 0, 2), CompassDirection.East)` | Skriver tekst med blokker, 7 blokker høye bokstaver. Trenger ingen robot. |
 | når (blokk) blir ødelagt | `blocks.onBlockBroken(Block.DiamondOre, function () { })` | Kjører koden sin når du selv ødelegger en slik blokk. Se "Reager på blokker, redstone og dagen" over. |
 | linje av (blokk) fra (a) til (b) | `shapes.line(Block.OakPlanks, pos(0, 0, 1), pos(5, 3, 1))` | En rett linje med blokker. |
 | sirkel av (blokk) sentrum (s) radius (r) rundt (akse) (hvordan) | `shapes.circle(Block.Stone, pos(0, 0, 8), 5, Axis.Y, ShapeOperation.Outline)` | En sirkel; rundt Y ligger den flatt på bakken. |
@@ -523,6 +527,8 @@ signals.send("lamp-red")
 | bygger plasser (blokk), bygger posisjon | `builder.place(Block.Torch)` | Plasserer en blokk der byggeren er, eller sier hvor den er. |
 
 Roboten bygger alt dette, så den må være innenfor 32 blokker fra hver del. I overlevelse bruker den blokkene i inventaret sitt og stopper når de er brukt opp. Da sier den hvorfor, over hodet og i loggen under simulatoren (for eksempel "Jeg har ingen Stein i inventaret."; over roboten på spillets språk, i loggen på editorens), og kallet feiler med `NO_ITEMS`, som JavaScript og Python kan fange (se [Feil](#feil-og-å-sjekke-sitt-eget-program)); i kreativ modus, eller med spilleregelen `halisoncode:free_items`, trenger den ingen. Blokker som står i veien, blir ødelagt og havner i roboten.
+
+Erstatt, klon, klon bare og skriv trenger ingen robot: du bygger selv. De virker i kreativ modus, eller i overlevelse med gratis gjenstander (spilleregelen `halisoncode:free_items`), og bruker aldri gjenstander eller lar noe falle. Alt de endrer, må være innenfor 32 blokker fra der du står, høyst 32768 blokker om gangen. Serveren bestemmer hvem som får bruke dem med spilleregelen `halisoncode:world_calls` (som standard operatører og byggere). Blokker som er beskyttet, for eksempel av en Deny-blokk eller spawnbeskyttelse, blir stående, og loggen sier hvor mange.
 
 Kategorien Konsoll har "si (tekst)" (`console.log("tekst")`). Den skriver i loggen under simulatoren.
 
