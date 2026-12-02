@@ -484,7 +484,9 @@ signals.send("lamp-red")
 |---|---|---|
 | ~x ~y ~z | `pos(0, 0, 5)` | Et sted målt fra føttene dine. |
 | ^x ^y ^z | `posLocal(0, 0, 5)` | Et sted målt fra der du ser (z er fremover). |
+| kamera x y z | `posCamera(2, 0, 5)` | Et sted målt fra der du står og ser, som i MakeCode: x til høyre, z fremover. |
 | verden x y z | `world(100, 64, 200)` | Et nøyaktig sted i verdenen. |
+| bakken under (posisjon) | `positions.groundPosition(pos(0, 10, 0))` | Luftblokken rett over bakken under et sted. Vann og lava teller som bakke. |
 | velg tilfeldig posisjon fra (a) til (b) | `positions.random(pos(-5, 0, -5), pos(5, 0, 5))` | Et tilfeldig sted i boksen. |
 | (posisjon) x verdi | `p.getValue(Axis.X)` | Ett av tallene i en posisjon. |
 | (posisjon) i verden | `p.toWorld()` | Gjør `~` eller `^` om til et nøyaktig sted. |

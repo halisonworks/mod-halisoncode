@@ -130,6 +130,19 @@ namespace pxsim.positions {
     }
 
     /**
+     * The ground under a position: the air block above the first solid block or liquid below it. If the position is
+     * inside a solid block, the search starts at the next air block under it. Answers a world position.
+     * @param position where to start looking down, eg: pos(0, 0, 0)
+     */
+    //% blockId=positions_ground_position block="ground position under %position=positions_pos"
+    //% weight=61
+    export async function groundPositionAsync(position: Position): Promise<Position> {
+        const p = await position.toWorldAsync();
+        const [x, y, z] = await agent.call("positions.groundPosition", [p.x, p.y, p.z]);
+        return new Position(x, y, z);
+    }
+
+    /**
      * A random block position in the box between two corners, the same kind as the first corner.
      * @param from one corner
      * @param to the opposite corner

@@ -133,7 +133,7 @@ public final class ServerRelay {
                     Protocol.Cmd cmd = Protocol.cmd(msg);
                     SESSIONS.touch(owner, cmd.run(), now);
                     RobotLinks.Key key = new RobotLinks.Key(owner, cmd.robot());
-                    if (toWorld(player, cmd, out) || PlayerApi.submit(player, cmd, out)) return;
+                    if (toWorld(player, cmd, out) || ground(player, cmd, out) || PlayerApi.submit(player, cmd, out)) return;
                     // Issue #51: the rest needs a robot.
                     require(player, Permission.ROBOT);
                     if (cmd.command().isBuilding()) require(player, Permission.BUILD);
@@ -180,6 +180,32 @@ public final class ServerRelay {
                 feet.getX(), feet.getY(), feet.getZ(), facing.getName(), world.get(0), world.get(1), world.get(2));
         reply(player.getGameProfile().name(), cmd, Result.ok(world), out);
         return true;
+    }
+
+    /**
+     * positions.groundPosition (issue #510), as MakeCode describes it: from the position down to the first solid block
+     * or liquid, answered as the air block above it. A solid start first goes down to the next air block. Reads the
+     * owner's dimension only, at most the world's height, and loaded chunks only.
+     */
+    private static boolean ground(ServerPlayer player, Protocol.Cmd cmd, Consumer<String> out) throws RobotException {
+        RobotCommand c = cmd.command();
+        if (c.op() != RobotCommand.Op.GROUND_POSITION) return false;
+        if (cmd.run() != RobotManager.queue(player.getUUID()).run()) throw new RobotException(Result.Code.STOPPED, "run " + cmd.run() + " is no longer active");
+        net.minecraft.server.level.ServerLevel level = halisoncode.McCompat.level(player);
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(c.a(), Math.min(c.b(), level.getMinY() + level.getHeight() - 1), c.c());
+        if (!level.isLoaded(pos)) throw new RobotException(Result.Code.UNLOADED, "x=" + c.a() + " z=" + c.c() + " is in an unloaded chunk");
+        int bottom = level.getMinY();
+        while (pos.getY() >= bottom && isGround(level, pos)) pos.move(Direction.DOWN);
+        while (pos.getY() >= bottom && !isGround(level, pos)) pos.move(Direction.DOWN);
+        if (pos.getY() < bottom) throw new RobotException(Result.Code.OUT_OF_RANGE, "there is no ground under x=" + c.a() + " z=" + c.c());
+        reply(player.getGameProfile().name(), cmd, Result.ok(java.util.List.of(pos.getX(), pos.getY() + 1, pos.getZ())), out);
+        return true;
+    }
+
+    // Solid blocks and liquids count as ground (MakeCode's rule).
+    private static boolean isGround(net.minecraft.server.level.ServerLevel level, BlockPos pos) {
+        var state = level.getBlockState(pos);
+        return !state.getCollisionShape(level, pos).isEmpty() || !state.getFluidState().isEmpty();
     }
 
     // agent.camera (issue #177) also needs the player, not the robot; RobotCamera applies the same rules as /robot camera.

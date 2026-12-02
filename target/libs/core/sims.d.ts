@@ -100,6 +100,16 @@ declare namespace positions {
     function createWorld(x: number, y: number, z: number): Position;
 
     /**
+     * The ground under a position: the air block above the first solid block or liquid below it. If the position is
+     * inside a solid block, the search starts at the next air block under it. Answers a world position.
+     * @param position where to start looking down, eg: pos(0, 0, 0)
+     */
+    //% blockId=positions_ground_position block="ground position under %position=positions_pos"
+    //% weight=61
+    //% shim=positions::groundPositionAsync promise
+    function groundPosition(position: Position): Position;
+
+    /**
      * A random block position in the box between two corners, the same kind as the first corner.
      * @param from one corner
      * @param to the opposite corner

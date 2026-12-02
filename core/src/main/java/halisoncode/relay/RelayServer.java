@@ -883,6 +883,7 @@ public final class RelayServer implements AutoCloseable {
                 // building: no world, so no block changed
                 case "blocks.fill", "shapes.line", "shapes.circle", "shapes.sphere", "shapes.maze" -> 0;
                 // as if the player stood at 0 0 0 facing south, where relative and local both equal the offsets
+                case "positions.groundPosition" -> msg.get("args") instanceof JsonArray a && a.size() == 3 ? java.util.List.of(a.get(0), 64, a.get(2)) : true; // flat ground at y 63
                 case "positions.toWorld" -> msg.get("args") instanceof JsonArray a && a.size() == 4 ? java.util.List.of(a.get(1), a.get(2), a.get(3)) : true;
                 case "player.name" -> "standalone"; // the welcome's player name
                 default -> true;

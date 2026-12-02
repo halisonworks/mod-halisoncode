@@ -195,6 +195,19 @@ function posLocal(x: number, y: number, z: number): Position {
 }
 
 /**
+ * A position from where you stand and face, as MakeCode's camera position: x to your right, y up, z forward. Looking
+ * up or down does not change it. The same place as posLocal with x to the left.
+ * @param x blocks to the right, eg: 0
+ * @param y blocks up, eg: 0
+ * @param z blocks forward, eg: 0
+ */
+//% blockId=positions_pos_camera block="camera %x|%y|%z" blockNamespace=positions
+//% inlineInputMode=inline weight=97
+function posCamera(x: number, y: number, z: number): Position {
+    return positions.createLocal(-x, y, z);
+}
+
+/**
  * A fixed position in the world.
  * @param x world x, eg: 0
  * @param y world y, eg: 64
