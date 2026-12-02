@@ -55,6 +55,12 @@ class RobotCommandTest {
         assertEquals(Result.Code.BAD_ARGS, rejected("agent.redstonePower"));
         assertEquals(Result.Code.OUT_OF_RANGE, rejected("agent.moveTo", 0, 64, -30_000_001));
         assertEquals(Result.Code.BAD_ARGS, rejected("agent.moveTo", 0, 64));
+        // Issue #23: a compass direction 0 to 3, and nothing for teleportToPlayer.
+        assertEquals(Result.Code.OUT_OF_RANGE, rejected("agent.teleport", 0, 64, 0, 4));
+        assertEquals(Result.Code.OUT_OF_RANGE, rejected("agent.teleport", 0, 64, 0, -1));
+        assertEquals(Result.Code.OUT_OF_RANGE, rejected("agent.teleport", 30_000_001, 64, 0, 0));
+        assertEquals(Result.Code.BAD_ARGS, rejected("agent.teleport", 0, 64, 0));
+        assertEquals(Result.Code.BAD_ARGS, rejected("agent.teleportToPlayer", 1));
         // Issue #243: one robot name, checked like the robot field of a command; "" is the default robot.
         assertEquals(Result.Code.BAD_ARGS, rejected("agent.goToRobot"));
         assertEquals(Result.Code.BAD_ARGS, rejected("agent.goToRobot", 1));

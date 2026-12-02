@@ -252,6 +252,8 @@ Slots are the robot's 27 inventory places, numbered 1 to 27.
 | agent turn (left/right) | `agent.turn(TurnDirection.Left)` | Turns 90 degrees. |
 | agent gravity (on/off) | `agent.setGravity(true)` | On: the robot falls and walks like a player. Off (the start): it flies. |
 | agent move to (position) | `agent.moveTo(pos(0, 0, 5))` | Finds a path and walks there. Answers true or false. Opens wooden doors on the way. |
+| agent teleport to player | `agent.teleportToPlayer()` | Puts the robot in your block at once, without walking. Only in the same dimension. |
+| agent teleport to (position) facing (direction) | `agent.teleport(pos(0, 0, 5), CompassDirection.North)` | Puts the robot in a free block at once and turns it. The block must be loaded and in the robot's dimension. |
 | agent set home | `agent.setHome()` | Remembers where the robot stands as its home. Also `/robot sethome`. |
 | agent go home | `agent.goHome()` | Walks home like "move to". False if there is no home or no way. |
 | agent go to robot (name) | `agent.goToRobot(robots.get("Miner"))` | Walks like "move to" to a free block next to your robot Miner and turns to face it. Answers true or false. See "Several robots". |
@@ -567,7 +569,7 @@ code inside it run at the same time as the rest, so Miner and your default robot
 program waits for each command before the next, as always.
 
 In Blocks, the Robots category has "robot (name)", "run in parallel" and the most used robot blocks: move, turn,
-move to, go to robot, position, place, destroy, collect all and say. Put "robot (name)" in a variable and use the variable in those blocks.
+move to, teleport, go to robot, position, place, destroy, collect all and say. Put "robot (name)" in a variable and use the variable in those blocks.
 The other robot calls (for example `miner.findNearest(Block.CoalOre, 16)`) are in JavaScript and Python. The agent
 blocks stay as they are, for your default robot.
 

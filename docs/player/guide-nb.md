@@ -256,6 +256,8 @@ Plassene er robotens 27 inventarplasser, nummerert fra 1 til 27.
 | robot snu (venstre/høyre) | `agent.turn(TurnDirection.Left)` | Snur 90 grader. |
 | robot tyngdekraft (på/av) | `agent.setGravity(true)` | På: roboten faller og går som en spiller. Av (slik den starter): den flyr. |
 | robot gå til (posisjon) | `agent.moveTo(pos(0, 0, 5))` | Finner en vei og går dit. Svarer sann eller usann. Åpner tredører underveis. |
+| robot teleporter til spilleren | `agent.teleportToPlayer()` | Setter roboten i blokken din med en gang, uten å gå. Bare i samme dimensjon. |
+| robot teleporter til (posisjon) mot (retning) | `agent.teleport(pos(0, 0, 5), CompassDirection.North)` | Setter roboten i en ledig blokk med en gang og snur den. Blokken må være lastet og i robotens dimensjon. |
 | robot sett hjem | `agent.setHome()` | Husker hvor roboten står, som hjemmet sitt. Også `/robot sethome`. |
 | robot gå hjem | `agent.goHome()` | Går hjem som "gå til". Usann hvis den ikke har noe hjem eller ingen vei. |
 | robot gå til robot (navn) | `agent.goToRobot(robots.get("Miner"))` | Går som "gå til" til en ledig blokk ved siden av roboten din Miner og snur seg mot den. Svarer sann eller usann. Se "Flere roboter". |
@@ -575,7 +577,7 @@ kjøre samtidig med resten, så Miner og standardroboten flytter seg sammen. Ute
 kommando før den neste, som alltid.
 
 I Blokker har kategorien Roboter "robot (navn)", "kjør samtidig" og de mest brukte robotblokkene: flytt, snu, gå til,
-gå til robot, posisjon, plasser, ødelegg, samle alt og si. Legg "robot (navn)" i en variabel og bruk variabelen i de blokkene. De andre
+teleporter, gå til robot, posisjon, plasser, ødelegg, samle alt og si. Legg "robot (navn)" i en variabel og bruk variabelen i de blokkene. De andre
 robotkallene (for eksempel `miner.findNearest(Block.CoalOre, 16)`) finnes i JavaScript og Python. Robotblokkene for
 `agent` er som før og gjelder standardroboten din.
 

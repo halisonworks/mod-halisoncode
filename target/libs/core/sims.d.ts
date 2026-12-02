@@ -166,6 +166,25 @@ declare namespace agent {
     function moveTo(position: Position): boolean;
 
     /**
+     * Move the robot to your block at once, without walking. Only in the same dimension as you.
+     */
+    //% blockId=agent_teleport_to_player block="agent teleport to player"
+    //% group="Movement" weight=95
+    //% shim=agent::teleportToPlayerAsync promise
+    function teleportToPlayer(): void;
+
+    /**
+     * Move the robot to a position at once, without walking, and turn it to a compass direction. The block must be
+     * free and in a loaded chunk in the robot's dimension. Relative positions are worked out from where you stand now.
+     * @param position where to go, eg: pos(0, 0, 5)
+     * @param facing which way to face, eg: CompassDirection.North
+     */
+    //% blockId=agent_teleport block="agent teleport to %position=positions_pos|facing %facing"
+    //% group="Movement" weight=94
+    //% shim=agent::teleportAsync promise
+    function teleport(position: Position, facing: CompassDirection): void;
+
+    /**
      * Remember where the robot stands now as its home. The home is saved with the robot, also over a restart.
      */
     //% blockId=agent_set_home block="agent set home"
@@ -795,6 +814,24 @@ declare namespace agent {
         //% blockNamespace=robots weight=88
         //% shim=.moveToAsync promise
         public moveTo(position: Position): boolean;
+
+        /**
+         * Move this robot to your block at once, like agent teleport to player.
+         */
+        //% blockId=robot_teleport_to_player block="%robot=robots_get|teleport to player"
+        //% blockNamespace=robots weight=87
+        //% shim=.teleportToPlayerAsync promise
+        public teleportToPlayer(): void;
+
+        /**
+         * Move this robot to a position at once and turn it, like agent teleport.
+         * @param position where to go, eg: pos(0, 0, 5)
+         * @param facing which way to face, eg: CompassDirection.North
+         */
+        //% blockId=robot_teleport block="%robot=robots_get|teleport to %position=positions_pos|facing %facing"
+        //% blockNamespace=robots weight=87
+        //% shim=.teleportAsync promise
+        public teleport(position: Position, facing: CompassDirection): void;
 
         /**
          * Place the block or item in the selected slot.
