@@ -507,6 +507,10 @@ signals.send("lamp-red")
 |---|---|---|
 | fyll med (blokk) fra (a) til (b) (hvordan) | `blocks.fill(Block.Stone, pos(1, 0, 1), pos(5, 3, 5), FillOperation.Hollow)` | Fyller boksen. Hul gir vegger med luft inni, omriss bare veggene, behold fyller bare luft. Luft tømmer boksen. |
 | plasser (blokk) ved (posisjon) | `blocks.place(Block.Glass, pos(0, 2, 0))` | Plasserer én blokk. |
+| test om (blokk) er ved (posisjon) | `blocks.testForBlock(Block.Lava, pos(0, -1, 0))` | Sann hvis den typen blokk er der. Virker i lastede deler av din egen verden, med eller uten robot. |
+| blokk med id (tall) | `blocks.blockById(20)` | En blokk fra det gamle Minecraft-nummeret sitt, for eksempel 20 for glass. |
+| (blokk) med data (tall) | `blocks.blockWithData(Block.OakPlanks, 2)` | En variant av en blokk, for eksempel bjørkeplanker. Et tall uten Java-blokk gir en feil når du bruker det. |
+| blokken som heter (tekst) | `blocks.blockByName("glass")` | En blokk fra navnet sitt, for eksempel `glass` eller `minecraft:glass`. |
 | når (blokk) blir ødelagt | `blocks.onBlockBroken(Block.DiamondOre, function () { })` | Kjører koden sin når du selv ødelegger en slik blokk. Se "Reager på blokker, redstone og dagen" over. |
 | linje av (blokk) fra (a) til (b) | `shapes.line(Block.OakPlanks, pos(0, 0, 1), pos(5, 3, 1))` | En rett linje med blokker. |
 | sirkel av (blokk) sentrum (s) radius (r) rundt (akse) (hvordan) | `shapes.circle(Block.Stone, pos(0, 0, 8), 5, Axis.Y, ShapeOperation.Outline)` | En sirkel; rundt Y ligger den flatt på bakken. |

@@ -1428,6 +1428,29 @@ declare namespace blocks {
     //% shim=blocks::onBlockBroken
     function onBlockBroken(block: number, handler: () => void): void;
 
+    /**
+     * True if the block at a position is of this kind, as MakeCode's test for block. It reads your own world, in
+     * loaded chunks only, and looks at the kind of block, not its state: water of any depth is water.
+     * For example: if test for lava at ~0 ~-1 ~0, say "Hot!" to warn yourself before you step on lava.
+     * @param block the kind of block, eg: Block.Stone
+     * @param position where to look
+     */
+    //% blockId=blocks_test_for_block block="test for %block|at %position=positions_pos"
+    //% block.shadow=halisoncode_block weight=87
+    //% shim=blocks::testForBlockAsync promise
+    function testForBlock(block: number, position: Position): boolean;
+
+    /**
+     * A block from its name: a Java id such as "oak_planks" or "minecraft:oak_planks", or a name from the block list
+     * such as "OakPlanks". A name that is no block stops the program with an error.
+     * For example: place block named "glass" at ~0 ~0 ~2 to use a block whose name you got from chat.
+     * @param name the name, eg: "stone"
+     */
+    //% blockId=blocks_block_by_name block="block named %name"
+    //% weight=62
+    //% shim=blocks::blockByNameAsync promise
+    function blockByName(name: string): number;
+
 }
 declare namespace shapes {
     /**

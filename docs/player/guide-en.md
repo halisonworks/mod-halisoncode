@@ -501,6 +501,10 @@ signals.send("lamp-red")
 |---|---|---|
 | fill with (block) from (a) to (b) (how) | `blocks.fill(Block.Stone, pos(1, 0, 1), pos(5, 3, 5), FillOperation.Hollow)` | Fills the box. Hollow makes walls with air inside, Outline only the walls, Keep fills only air. Air clears the box. |
 | place (block) at (position) | `blocks.place(Block.Glass, pos(0, 2, 0))` | Places one block. |
+| test for (block) at (position) | `blocks.testForBlock(Block.Lava, pos(0, -1, 0))` | True if that kind of block is there. Works in loaded parts of your own world, with or without a robot. |
+| block by id (number) | `blocks.blockById(20)` | A block from its old Minecraft number, such as 20 for glass. |
+| (block) with data (number) | `blocks.blockWithData(Block.OakPlanks, 2)` | A variant of a block, such as birch planks. A number with no Java block gives an error when you use it. |
+| block named (text) | `blocks.blockByName("glass")` | A block from its name, such as `glass` or `minecraft:glass`. |
 | on (block) broken | `blocks.onBlockBroken(Block.DiamondOre, function () { })` | Runs its code when you break that kind of block by hand. See "React to blocks, redstone and the day" above. |
 | line of (block) from (a) to (b) | `shapes.line(Block.OakPlanks, pos(0, 0, 1), pos(5, 3, 1))` | A straight line of blocks. |
 | circle of (block) center (c) radius (r) around (axis) (how) | `shapes.circle(Block.Stone, pos(0, 0, 8), 5, Axis.Y, ShapeOperation.Outline)` | A circle; around Y it lies flat on the ground. |

@@ -38,6 +38,10 @@ public record RobotCommand(Op op, int a, int b, int c, int d, int e, int f, int 
         RELATIVE_TO_WORLD, LOCAL_TO_WORLD,
         /** positions.groundPosition (issue #510): {@code a, b, c} = world x, y, z; answered by ServerRelay in the owner's dimension, never queued. */
         GROUND_POSITION,
+        /** blocks.testForBlock (issue #512): {@code a} = block code, {@code b, c, d} = world x, y, z; answered by ServerRelay in the owner's dimension, never queued. */
+        TEST_FOR_BLOCK,
+        /** blocks.blockByName (issue #512): {@code text} = the name; answered at once from {@link BlockIds#lookup}, never queued. */
+        BLOCK_BY_NAME,
         /** agent.findNearest / findNearestCategory: {@code a} = block code or category, {@code b} = radius. */
         FIND_BLOCK, FIND_CATEGORY,
         /** agent.say: {@code text}, capped at {@link #MAX_SAY} characters, shown over the robot. */
@@ -118,6 +122,8 @@ public record RobotCommand(Op op, int a, int b, int c, int d, int e, int f, int 
     public static final int CATEGORIES = 6;
     // shortcut: proposal (issue #80), long enough for a sentence, short enough to stay readable over the robot.
     public static final int MAX_SAY = 80;
+    /** blocks.blockByName: longer than any block id. */
+    public static final int MAX_BLOCK_NAME = 64;
     /** player.say: vanilla's own limit for a chat line. */
     public static final int MAX_PLAYER_SAY = 256;
     /** A double chest; modded containers with more slots are reached with slot 0 (the first stack). */
@@ -464,6 +470,19 @@ public record RobotCommand(Op op, int a, int b, int c, int d, int e, int f, int 
             case "positions.groundPosition" -> {
                 arity(op, args, 3);
                 return new RobotCommand(Op.GROUND_POSITION, coordinate(args.get(0), "x"), coordinate(args.get(1), "y"), coordinate(args.get(2), "z"));
+            }
+            case "blocks.testForBlock" -> {
+                arity(op, args, 4);
+                int block = integer(args.get(0), "block");
+                if (BlockIds.toModern(block) == null) throw new RobotException(Result.Code.BAD_ARGS, BlockIds.unknown(block));
+                return new RobotCommand(Op.TEST_FOR_BLOCK, block, coordinate(args.get(1), "x"), coordinate(args.get(2), "y"), coordinate(args.get(3), "z"), 0, 0, null);
+            }
+            case "blocks.blockByName" -> {
+                arity(op, args, 1);
+                if (!(args.get(0) instanceof String name) || name.length() > MAX_BLOCK_NAME) {
+                    throw new RobotException(Result.Code.BAD_ARGS, "name must be a text of at most " + MAX_BLOCK_NAME + " characters");
+                }
+                return new RobotCommand(Op.BLOCK_BY_NAME, 0, 0, 0, name);
             }
             case "positions.toWorld" -> {
                 arity(op, args, 4);

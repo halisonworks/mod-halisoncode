@@ -130,6 +130,28 @@ public final class BlockIds {
         return BY_NAME.getOrDefault(name.toUpperCase(Locale.ROOT), UNKNOWN);
     }
 
+    /**
+     * blocks.blockByName (issue #512): a code for one of our constant names ({@code oak_planks}, {@code OakPlanks},
+     * {@code oak planks}) or a Java block id ({@code minecraft:oak_planks}, {@code oak_planks}), or {@link #UNKNOWN}.
+     */
+    public static int lookup(String name) {
+        String n = name.trim(), lower = n.toLowerCase(Locale.ROOT);
+        int code = fromModern(lower.contains(":") ? lower : "minecraft:" + lower);
+        if (code != UNKNOWN) return code;
+        code = byName(n.replace(' ', '_').replace('-', '_'));
+        if (code != UNKNOWN) return code;
+        // CamelCase, as the editor's Block names: OakPlanks is OAK_PLANKS.
+        return byName(n.replaceAll("([a-z0-9])([A-Z])", "$1_$2"));
+    }
+
+    /**
+     * Why a code is refused (issue #512): a Bedrock id and data value that this table does not map to a Java block.
+     * blockById and blockWithData make any number; the calls that use it say which one has no match.
+     */
+    public static String unknown(int code) {
+        return "no Java block for id " + (code & 0xFFFF) + " with data " + (code >>> 16);
+    }
+
     public static String name(int code) {
         return NAME_BY_CODE.get(code);
     }

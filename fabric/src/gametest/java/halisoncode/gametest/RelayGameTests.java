@@ -207,6 +207,37 @@ public class RelayGameTests {
         helper.succeed();
     }
 
+    // Issue #512: testForBlock compares the kind of block (water of any depth is water), and blockByName looks a name
+    // up as the editor's block list or a Java id; neither needs a robot.
+    @GameTest
+    public void testForBlockAndBlockByNameNeedNoRobot(GameTestHelper helper) {
+        Browser b = browser(helper);
+        BlockPos stone = helper.absolutePos(new BlockPos(1, 1, 1));
+        helper.setBlock(new BlockPos(1, 1, 1), Blocks.STONE);
+        BlockPos water = helper.absolutePos(new BlockPos(2, 1, 1));
+        helper.setBlock(new BlockPos(2, 1, 1), Blocks.WATER.defaultBlockState().setValue(net.minecraft.world.level.block.LiquidBlock.LEVEL, 3));
+        long run = b.start();
+        b.send(cmd(1, run, "blocks.testForBlock", "[1," + stone.getX() + "," + stone.getY() + "," + stone.getZ() + "]"));
+        b.send(cmd(2, run, "blocks.testForBlock", "[20," + stone.getX() + "," + stone.getY() + "," + stone.getZ() + "]"));
+        b.send(cmd(3, run, "blocks.testForBlock", "[9," + water.getX() + "," + water.getY() + "," + water.getZ() + "]"));
+        b.send(cmd(4, run, "blocks.testForBlock", "[0," + stone.getX() + "," + (stone.getY() + 1) + "," + stone.getZ() + "]"));
+        b.send(cmd(5, run, "blocks.blockByName", "[\"minecraft:glass\"]"));
+        b.send(cmd(6, run, "blocks.blockByName", "[\"OakPlanks\"]"));
+        b.send(cmd(7, run, "blocks.blockByName", "[\"sculk\"]"));
+        b.send(cmd(8, run, "blocks.testForBlock", "[" + (5 | 9 << 16) + "," + stone.getX() + "," + stone.getY() + "," + stone.getZ() + "]"));
+        helper.assertValueEqual(b.find("result", 1).get("value").getAsBoolean(), true, "stone is stone");
+        helper.assertValueEqual(b.find("result", 2).get("value").getAsBoolean(), false, "stone is not glass");
+        helper.assertValueEqual(b.find("result", 3).get("value").getAsBoolean(), true, "shallow water is water");
+        helper.assertValueEqual(b.find("result", 4).get("value").getAsBoolean(), true, "air above the stone");
+        helper.assertValueEqual(b.find("result", 5).get("value").getAsInt(), 20, "glass by its Java id");
+        helper.assertValueEqual(b.find("result", 6).get("value").getAsInt(), 5, "oak planks by the editor's name");
+        helper.assertValueEqual(b.find("error", 7).get("code").getAsString(), "BAD_ARGS", "no such block");
+        helper.assertValueEqual(b.find("error", 8).get("code").getAsString(), "BAD_ARGS", "data value with no Java block");
+        helper.assertTrue(b.find("error", 8).get("message").getAsString().contains("no Java block for id 5 with data 9"), "the refusal names the id and data");
+        b.leave();
+        helper.succeed();
+    }
+
     @GameTest
     public void badMessagesGetErrorsAndKeepThePlayer(GameTestHelper helper) {
         Browser b = browser(helper);
