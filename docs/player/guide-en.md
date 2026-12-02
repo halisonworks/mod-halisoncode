@@ -480,7 +480,9 @@ signals.send("lamp-red")
 |---|---|---|
 | ~x ~y ~z | `pos(0, 0, 5)` | A place measured from your feet. |
 | ^x ^y ^z | `posLocal(0, 0, 5)` | A place measured from where you look (z is forward). |
+| camera x y z | `posCamera(2, 0, 5)` | A place measured from where you stand and face, as in MakeCode: x to your right, z forward. |
 | world x y z | `world(100, 64, 200)` | An exact place in the world. |
+| ground position under (position) | `positions.groundPosition(pos(0, 10, 0))` | The air block just above the ground under a place. Water and lava count as ground. |
 | pick random position from (a) to (b) | `positions.random(pos(-5, 0, -5), pos(5, 0, 5))` | A random place in the box. |
 | (position) x value | `p.getValue(Axis.X)` | One number of a position. |
 | (position) to world | `p.toWorld()` | Turns `~` or `^` into an exact place. |

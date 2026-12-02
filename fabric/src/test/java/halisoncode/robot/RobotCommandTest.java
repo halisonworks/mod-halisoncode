@@ -77,6 +77,8 @@ class RobotCommandTest {
         // world positions are resolved in the editor, never sent
         assertEquals(Result.Code.BAD_ARGS, rejected("positions.toWorld", 0, 1, 2, 3));
         assertEquals(Result.Code.OUT_OF_RANGE, rejected("positions.toWorld", 1, 30_000_001, 0, 0));
+        assertEquals(Result.Code.BAD_ARGS, rejected("positions.groundPosition", 1, 2));
+        assertEquals(Result.Code.OUT_OF_RANGE, rejected("positions.groundPosition", 30_000_001, 64, 0));
     }
 
     // Issue #71: slot 0 means all slots (storeItems) or the first stack (takeItems); items are block codes, never air.

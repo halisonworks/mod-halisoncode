@@ -36,6 +36,8 @@ public record RobotCommand(Op op, int a, int b, int c, int d, int e, int f, int 
         COLLECT_ALL, DROP, DROP_ALL, TRANSFER, SET_ASSIST, SET_GRAVITY, GET_POSITION, GET_ORIENTATION,
         /** positions.toWorld: {@code a, b, c} = x, y, z; answered by ServerRelay against the owner, never queued. */
         RELATIVE_TO_WORLD, LOCAL_TO_WORLD,
+        /** positions.groundPosition (issue #510): {@code a, b, c} = world x, y, z; answered by ServerRelay in the owner's dimension, never queued. */
+        GROUND_POSITION,
         /** agent.findNearest / findNearestCategory: {@code a} = block code or category, {@code b} = radius. */
         FIND_BLOCK, FIND_CATEGORY,
         /** agent.say: {@code text}, capped at {@link #MAX_SAY} characters, shown over the robot. */
@@ -458,6 +460,10 @@ public record RobotCommand(Op op, int a, int b, int c, int d, int e, int f, int 
                 int mode = integer(args.get(0), "mode");
                 if (mode < 0 || mode >= CAMERA_MODES) throw new RobotException(Result.Code.BAD_ARGS, "mode must be 0 (off), 1 (eyes) or 2 (follow)");
                 return new RobotCommand(Op.CAMERA, mode, 0);
+            }
+            case "positions.groundPosition" -> {
+                arity(op, args, 3);
+                return new RobotCommand(Op.GROUND_POSITION, coordinate(args.get(0), "x"), coordinate(args.get(1), "y"), coordinate(args.get(2), "z"));
             }
             case "positions.toWorld" -> {
                 arity(op, args, 4);

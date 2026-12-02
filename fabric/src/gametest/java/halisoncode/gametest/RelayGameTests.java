@@ -186,6 +186,27 @@ public class RelayGameTests {
         helper.succeed();
     }
 
+    // Issue #510: groundPosition answers the air above the first solid block or liquid under the position; a start
+    // inside a block goes down to the next air block first.
+    @GameTest
+    public void groundPositionFindsTheGroundUnderAPosition(GameTestHelper helper) {
+        Browser b = browser(helper);
+        BlockPos floor = helper.absolutePos(new BlockPos(1, 1, 1));
+        helper.setBlock(new BlockPos(1, 1, 1), Blocks.STONE);
+        helper.setBlock(new BlockPos(1, 4, 1), Blocks.STONE);
+        BlockPos water = helper.absolutePos(new BlockPos(2, 1, 1));
+        helper.setBlock(new BlockPos(2, 1, 1), Blocks.WATER);
+        long run = b.start();
+        b.send(cmd(1, run, "positions.groundPosition", "[" + floor.getX() + "," + (floor.getY() + 6) + "," + floor.getZ() + "]"));
+        b.send(cmd(2, run, "positions.groundPosition", "[" + floor.getX() + "," + (floor.getY() + 3) + "," + floor.getZ() + "]"));
+        b.send(cmd(3, run, "positions.groundPosition", "[" + water.getX() + "," + (water.getY() + 5) + "," + water.getZ() + "]"));
+        helper.assertValueEqual(b.find("result", 1).get("value").toString(), "[" + floor.getX() + "," + (floor.getY() + 4) + "," + floor.getZ() + "]", "on the upper stone");
+        helper.assertValueEqual(b.find("result", 2).get("value").toString(), "[" + floor.getX() + "," + (floor.getY() + 1) + "," + floor.getZ() + "]", "from inside the upper stone, down to the floor");
+        helper.assertValueEqual(b.find("result", 3).get("value").toString(), "[" + water.getX() + "," + (water.getY() + 1) + "," + water.getZ() + "]", "water counts as ground");
+        b.leave();
+        helper.succeed();
+    }
+
     @GameTest
     public void badMessagesGetErrorsAndKeepThePlayer(GameTestHelper helper) {
         Browser b = browser(helper);

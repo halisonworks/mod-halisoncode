@@ -329,6 +329,8 @@ Named signals (issue #249), a Halison Code extension; MakeCode has no such categ
 | `positions.create(x, y, z)` and global `pos(x, y, z)` (`~`) | V-HOC, V-TYP | Relative to the **player's feet**, with world-aligned axes (docs). Not agent-relative (inferred; nothing shows agent-relative resolution). |
 | `posLocal(x, y, z)` (`^`, `positions.createLocal`) | V-TYP | Local to the player's facing: x left (+), y up, z forward (+). |
 | `positions.createWorld(x, y, z)`, global `world(x, y, z)` | V-HOC, V-TYP | Absolute. |
+| `posCamera(x, y, z)` | MakeCode reference | **Built (issue #510).** x right, y up, z forward from the player's horizontal facing; the same as `posLocal(-x, y, z)`. |
+| `positions.groundPosition(pos)` | MakeCode reference | **Built (issue #510).** The air block above the first solid block or liquid under the position; a solid start first goes down to the next air block. Answered by the server at once, in the owner's dimension. |
 | `Position.getValue(axis: Axis)`, `toWorld()`, `toString()`, `add()`, `equals()` | `getValue(Axis.X)` V-HOC; rest V-UI | Pure functions in the sim, no server call. Relative positions are sent to the server and resolved against the owner at execution (proposal). |
 | `positions.random(from, to)` (alias `randpos`) | V-TYP | Random point in the cuboid; sim side. |
 
