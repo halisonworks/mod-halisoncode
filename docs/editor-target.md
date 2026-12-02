@@ -6,7 +6,7 @@ target. Build commands are in [CONTRIBUTING.md, Build](../CONTRIBUTING.md#build)
 
 ## Evidence: a clean checkout (2026-11-28)
 
-A fresh `git clone` of `develop` at `58aef43` (release 0.0.7), on Windows 11, Node 26.13.0, npm 11.10.0, Gradle 9.8.2 (daemon on Java 25). No cache from
+A fresh `git clone` of `develop` at release 0.0.7 (history before 2026-11-30), on Windows 11, Node 26.13.0, npm 11.10.0, Gradle 9.8.2 (daemon on Java 25). No cache from
 the working copy: `target/node_modules` and `target/built` did not exist before.
 
 | Step | Result | Time |
@@ -67,7 +67,7 @@ second `npm run build`).
 Projects saved by an older editor are upgraded when they load:
 
 - `target/editor/extension.ts` (pxt's `blocklyPatch`, loaded as `editor.js` because `appTheme.extendEditor` is on)
-  rewrites Blocks XML from before commit d506004 (issue #125).
+  rewrites Blocks XML from before issue #125.
 - The editor suite loads the saved projects in `e2e/fixtures/` (an old Blocks file, its TypeScript, and an IndexedDB
   dump saved by 0.0.1) and checks that their values survive.
 

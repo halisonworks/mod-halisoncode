@@ -2,10 +2,10 @@
 
 Issue #363 (parent #352, epic #344). Architecture decision record.
 
-- **Status:** proposed, waiting for the owner's review.
-- **Date:** 2026-11-27.
-- **Base:** `develop` at 58aef43 (release 0.0.7). Line numbers refer to that commit.
-- **Input:** the capability matrix of #361 (`docs/capability-matrix.md`, PR #465), which lists every editor operation,
+- Status: proposed, waiting for the owner's review.
+- Date: 2026-11-27.
+- Base: release 0.0.7, in the history before 2026-11-30. Line numbers refer to that version.
+- Input: the capability matrix of #361 (`docs/capability-matrix.md`, PR #465), which lists every editor operation,
   who acts and whether it needs a robot.
 
 This record decides how the server tells general Minecraft programming apart from robot programming: which code may
@@ -18,12 +18,12 @@ saved program. It does not decide who may build without a robot, or with which b
 
 ## Terms
 
-- **Capability:** a named group of editor calls that the server implements together, with one version number.
+- Capability: a named group of editor calls that the server implements together, with one version number.
   This record defines two: `world` and `kintro`.
-- **Op:** the string in a `cmd` message, for example `agent.move` or `player.say` (`Protocol.java:80`).
-- **Actor:** who the server acts as or about when it runs an op: the real player, a robot, or nobody (the editor alone).
-- **Route:** the path an op takes on the server from `ServerRelay.handle` to its answer, with its own checks and limits.
-- **Platform:** the code both capabilities share: relay, protocol, sessions and runs, permissions, limits and the log.
+- Op: the string in a `cmd` message, for example `agent.move` or `player.say` (`Protocol.java:80`).
+- Actor: who the server acts as or about when it runs an op: the real player, a robot, or nobody (the editor alone).
+- Route: the path an op takes on the server from `ServerRelay.handle` to its answer, with its own checks and limits.
+- Platform: the code both capabilities share: relay, protocol, sessions and runs, permissions, limits and the log.
 
 ## Today
 
@@ -63,16 +63,16 @@ The server has two logical modules, in the one jar the mod ships today.
 
 The rules:
 
-- **`kintro` may depend on `world` and on the platform. `world` never depends on `kintro`.** No class of `world` or of
+- `kintro` may depend on `world` and on the platform. `world` never depends on `kintro`. No class of `world` or of
   the platform imports `halisoncode.robot` classes that are about robots (`RobotManager`, `RobotEntity`,
   `RobotQueue`, `RobotLinks`, `RobotCamera`).
-- **The platform owns the run.** Starting, checking and ending a run, and the heartbeat, move out of `RobotManager`
+- The platform owns the run. Starting, checking and ending a run, and the heartbeat, move out of `RobotManager`
   into the platform. `kintro` hears "run started" and "run ended" and clears its queues. So does `world` for its
   events.
-- **Shared types move to the platform.** `Result`, `RobotException` (as a general refusal) and the op parsing that is
+- Shared types move to the platform. `Result`, `RobotException` (as a general refusal) and the op parsing that is
   not about robots move out of `halisoncode.robot`. Their package names change. Their wire form (the codes and the
   messages) does not.
-- **Redstone stays with the robot.** `agent.onRedstonePowered` measures at the robot, so its watcher moves from
+- Redstone stays with the robot. `agent.onRedstonePowered` measures at the robot, so its watcher moves from
   `PlayerEvents` into `kintro`. The `event` message and its name `redstonePowered` stay as they are.
 - **A build check enforces the direction**, as `checkCommonImports` and `checkPureImports` already do for loaders and
   Minecraft. The check lands with the refactor that makes it pass (follow-on 3), not before.
@@ -151,13 +151,13 @@ Every registered op has one actor, decided when it is registered and never chang
 
 The rules:
 
-- **The owner comes from the game connection, never from the message.** A robot name is looked up among the sender's
+- The owner comes from the game connection, never from the message. A robot name is looked up among the sender's
   robots only (`ServerRelay.java:127`). This holds for every capability.
-- **No silent actor switch.** An op never acts as the robot when one exists and as the player when not, or the other
+- No silent actor switch. An op never acts as the robot when one exists and as the player when not, or the other
   way round. A program that worked on one server must not, on another, take blocks from a different inventory or be
   seen differently by claim mods. If robot-free building comes (#366), it uses new op strings or a capability version
   the editor asks for explicitly, and today's `blocks.fill` keeps acting as the robot.
-- **An actor brings its own protection rules.** `robot` keeps the FakePlayer rules (spawn protection, game mode, claim
+- An actor brings its own protection rules. `robot` keeps the FakePlayer rules (spawn protection, game mode, claim
   mods see the owner; matrix "F"). Which rules a robot-free edit by the `player` actor follows is #367's decision. The
   contract only requires that #367 writes them down per op before any such op is registered.
 
