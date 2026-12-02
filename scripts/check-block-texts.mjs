@@ -4,6 +4,9 @@
 //      an entry in target/locales/nb/strings.json.
 //   2. Our blocks: every "|block" string pxt writes for target/libs/core has an entry in
 //      target/locales/nb/halisoncode/core-strings.json.
+//   3. Hover texts (issue #383): every description and parameter text pxt writes for our own API in
+//      target/libs/core/_locales/core-jsdoc-strings.json has an entry in
+//      target/locales/nb/halisoncode/core-jsdoc-strings.json. pxt's own lists, text and maths are left out.
 // Prints the missing labels and exits 1 when there is one.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -30,8 +33,16 @@ const needsText = key => key.endsWith("|block") && !key.startsWith("Item.") && !
 const blockKeys = Object.keys(ours).filter(needsText);
 for (const key of blockKeys) if (!(key in ourStrings)) missing.push(`target/locales/nb/halisoncode/core-strings.json: ${JSON.stringify(key)}`);
 
+const jsdoc = JSON.parse(read("target/libs/core/_locales/core-jsdoc-strings.json"));
+const jsdocStrings = JSON.parse(read("target/locales/nb/halisoncode/core-jsdoc-strings.json"));
+// Namespaces and classes that pxt-core brings (Array, Math, String and so on) are not ours.
+const PXT_OWN = new Set(["Array", "Array@type", "Boolean", "Infinity", "Math", "NaN", "Number", "Object", "String", "String@type",
+    "StringMap", "_py", "colorHelpers", "parseFloat", "parseInt", "randint"]);
+const hoverKeys = Object.keys(jsdoc).filter(key => !PXT_OWN.has(key.split("|")[0].split(".")[0]) && jsdoc[key].trim());
+for (const key of hoverKeys) if (!jsdocStrings[key]?.trim()) missing.push(`target/locales/nb/halisoncode/core-jsdoc-strings.json: ${JSON.stringify(key)}`);
+
 if (missing.length) {
-    console.error(`check-block-texts: ${missing.length} block labels have no Norwegian text:\n  ${missing.join("\n  ")}`);
+    console.error(`check-block-texts: ${missing.length} block labels or hover texts have no Norwegian text:\n  ${missing.join("\n  ")}`);
     process.exit(1);
 }
-console.log(`check-block-texts: ok (${pxtLabels.size} pxt labels, ${blockKeys.length} of our block labels)`);
+console.log(`check-block-texts: ok (${pxtLabels.size} pxt labels, ${blockKeys.length} of our block labels, ${hoverKeys.length} of our hover texts)`);

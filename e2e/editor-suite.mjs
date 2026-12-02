@@ -1117,6 +1117,14 @@ async function norwegianLogSection(browser, url) {
     }
     check(texts[0] === "Jeg har ingen stein i inventaret." && texts[1] === "Jeg gikk tom for eikeplanker etter 3 blokker."
         && texts[2] === "Jeg har ingen no such block i inventaret.", "norwegian block names", JSON.stringify(texts));
+    // Issue #383: a block's hover text (its Blockly tooltip) is Norwegian too.
+    await setProgram(page, "ts", "agent.move(SixDirection.Forward, 1)\n");
+    await editor.toBlocks(page);
+    // Hover the block as a player does and read the tooltip Blockly shows.
+    await page.locator(".blocklyWorkspace g.blocklyBlock.agent_move > g.blocklyLabelField").first().hover({ force: true });
+    const tip = page.locator(".blocklyTooltipDiv").filter({ hasText: /\S/ }).first();
+    const tooltip = await tip.waitFor({ timeout: 10000 }).then(() => tip.innerText(), () => null);
+    check(tooltip?.trim() === "Flytt roboten i en retning", "norwegian hover text", JSON.stringify(tooltip));
     await context.close();
 }
 
