@@ -47,7 +47,9 @@ public final class Report {
             lines.add("Game rules: free_items " + HalisonCode.freeItems(server) + ", max_robots " + HalisonCode.maxRobots(server)
                     + ", robot_camera " + HalisonCode.robotCamera(server)
                     + ", pause_on_lost_focus " + HalisonCode.pauseOnLostFocus(server) + ", enabled " + HalisonCode.enabled(server)
-                    + ", protect_world " + HalisonCode.protectWorld(server));
+                    + ", protect_world " + HalisonCode.protectWorld(server) + ", world_calls " + HalisonCode.worldCalls(server)
+                    + ", entity_calls " + HalisonCode.entityCalls(server) + ", game_calls " + HalisonCode.gameCalls(server)
+                    + ", command_calls " + HalisonCode.commandCalls(server));
             lines.add("Server limits: " + HalisonCode.limits());
             lines.add("Robots in the loaded world: " + RobotManager.loadedCount() + ", programs running: " + RobotManager.runCount());
         }

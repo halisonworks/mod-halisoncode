@@ -125,6 +125,18 @@ public final class HalisonCode {
     /** True (issue #481): players without building rights build only in Allow columns, as in Education's immutable world. */
     public static final Supplier<GameRule<Boolean>> PROTECT_WORLD = PLATFORM.booleanRule(
             Identifier.fromNamespaceAndPath(MOD_ID, "protect_world"), GameRuleCategory.MISC, false);
+    /** Who may use the call level of issue #507: changing blocks without a robot (docs/permission-levels.md). */
+    public static final Supplier<GameRule<CallRule>> WORLD_CALLS = PLATFORM.enumRule(
+            Identifier.fromNamespaceAndPath(MOD_ID, "world_calls"), GameRuleCategory.MISC, CallRule.builders);
+    /** Who may use the call level of issue #507: spawning, changing or removing other entities (docs/permission-levels.md). */
+    public static final Supplier<GameRule<CallRule>> ENTITY_CALLS = PLATFORM.enumRule(
+            Identifier.fromNamespaceAndPath(MOD_ID, "entity_calls"), GameRuleCategory.MISC, CallRule.ops);
+    /** Who may use the call level of issue #507: time, weather, game mode, game rules and experience (docs/permission-levels.md). */
+    public static final Supplier<GameRule<CallRule>> GAME_CALLS = PLATFORM.enumRule(
+            Identifier.fromNamespaceAndPath(MOD_ID, "game_calls"), GameRuleCategory.MISC, CallRule.ops);
+    /** Who may use the call level of issue #507: running a minecraft command (docs/permission-levels.md). */
+    public static final Supplier<GameRule<CallRule>> COMMAND_CALLS = PLATFORM.enumRule(
+            Identifier.fromNamespaceAndPath(MOD_ID, "command_calls"), GameRuleCategory.MISC, CallRule.off);
     //?} else {
     /*// Before 1.21.11 game rules are GameRules keys named by a plain string; Halison Code keeps the 26.x names
     // (/gamerule halisoncode:free_items true). The enum rule's value type is the loader's (Fabric's EnumRule, Halison Code's
@@ -141,6 +153,14 @@ public final class HalisonCode {
             Identifier.fromNamespaceAndPath(MOD_ID, "enabled"), GameRules.Category.MISC, true);
     public static final Supplier<GameRules.Key<GameRules.BooleanValue>> PROTECT_WORLD = PLATFORM.booleanRule(
             Identifier.fromNamespaceAndPath(MOD_ID, "protect_world"), GameRules.Category.MISC, false);
+    public static final Supplier<? extends GameRules.Key<?>> WORLD_CALLS = PLATFORM.enumRule(
+            Identifier.fromNamespaceAndPath(MOD_ID, "world_calls"), GameRules.Category.MISC, CallRule.builders);
+    public static final Supplier<? extends GameRules.Key<?>> ENTITY_CALLS = PLATFORM.enumRule(
+            Identifier.fromNamespaceAndPath(MOD_ID, "entity_calls"), GameRules.Category.MISC, CallRule.ops);
+    public static final Supplier<? extends GameRules.Key<?>> GAME_CALLS = PLATFORM.enumRule(
+            Identifier.fromNamespaceAndPath(MOD_ID, "game_calls"), GameRules.Category.MISC, CallRule.ops);
+    public static final Supplier<? extends GameRules.Key<?>> COMMAND_CALLS = PLATFORM.enumRule(
+            Identifier.fromNamespaceAndPath(MOD_ID, "command_calls"), GameRules.Category.MISC, CallRule.off);
     *///?}
 
     /** The free_items game rule (issue #189: one read for every Minecraft version). */
@@ -209,6 +229,50 @@ public final class HalisonCode {
         /*return server.overworld().getGameRules().get(ROBOT_CAMERA.get());
         *///?} else {
         /*return RobotCamera.Mode.valueOf(server.getGameRules().getRule(ROBOT_CAMERA.get()).serialize());
+        *///?}
+    }
+
+    /** The world_calls game rule (issue #507). */
+    public static CallRule worldCalls(MinecraftServer server) {
+        //? if >=26.1 {
+        return server.getGameRules().get(WORLD_CALLS.get());
+        //?} else if >=1.21.11 {
+        /*return server.overworld().getGameRules().get(WORLD_CALLS.get());
+        *///?} else {
+        /*return CallRule.valueOf(server.getGameRules().getRule(WORLD_CALLS.get()).serialize());
+        *///?}
+    }
+
+    /** The entity_calls game rule (issue #507). */
+    public static CallRule entityCalls(MinecraftServer server) {
+        //? if >=26.1 {
+        return server.getGameRules().get(ENTITY_CALLS.get());
+        //?} else if >=1.21.11 {
+        /*return server.overworld().getGameRules().get(ENTITY_CALLS.get());
+        *///?} else {
+        /*return CallRule.valueOf(server.getGameRules().getRule(ENTITY_CALLS.get()).serialize());
+        *///?}
+    }
+
+    /** The game_calls game rule (issue #507). */
+    public static CallRule gameCalls(MinecraftServer server) {
+        //? if >=26.1 {
+        return server.getGameRules().get(GAME_CALLS.get());
+        //?} else if >=1.21.11 {
+        /*return server.overworld().getGameRules().get(GAME_CALLS.get());
+        *///?} else {
+        /*return CallRule.valueOf(server.getGameRules().getRule(GAME_CALLS.get()).serialize());
+        *///?}
+    }
+
+    /** The command_calls game rule (issue #507). */
+    public static CallRule commandCalls(MinecraftServer server) {
+        //? if >=26.1 {
+        return server.getGameRules().get(COMMAND_CALLS.get());
+        //?} else if >=1.21.11 {
+        /*return server.overworld().getGameRules().get(COMMAND_CALLS.get());
+        *///?} else {
+        /*return CallRule.valueOf(server.getGameRules().getRule(COMMAND_CALLS.get()).serialize());
         *///?}
     }
 
