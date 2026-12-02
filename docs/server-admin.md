@@ -37,10 +37,20 @@ Fabric API's (26.1.2 and later) or fabric-permissions-api (Fabric 1.21.x, which 
 | `halisoncode.free_items` | `agent.setItem`, `/robot give` and building without items | creative mode, or the game rule `halisoncode:free_items` |
 | `halisoncode.teleport` | `player.teleport` | the singleplayer host and ops |
 | `halisoncode.builder` | Building rights: passing Border columns, building in a Deny column, outside Allow columns when `halisoncode:protect_world` is true, and placing or breaking Allow, Deny and Border blocks | ops, and players given `/halisoncode builder add` |
+| `halisoncode.player` | Program calls for the player who runs the program: messages, titles and events | everyone |
+| `halisoncode.world` | Program calls that change blocks without a robot | the game rule `halisoncode:world_calls` |
+| `halisoncode.entities` | Program calls that spawn, change or remove other entities | the game rule `halisoncode:entity_calls` |
+| `halisoncode.game` | Program calls that change time, weather, game mode, game rules and experience | the game rule `halisoncode:game_calls` |
+| `halisoncode.commands` | Program calls that run a Minecraft command | the game rule `halisoncode:command_calls` |
 
 The defaults stand without a permission mod, and where it says nothing about the player. For example:
 `/lp user <player> permission set halisoncode.build false`. A permission never overrides claims, spawn protection or the
 game mode.
+
+The last four are the call levels of [the permission levels decision](https://github.com/halisonworks/mod-halisoncode/blob/develop/docs/permission-levels.md) (issue #507). Their game rules take
+`everybody`, `builders` (ops and players given `/halisoncode builder add`), `ops` or `off`. A game rule set to `off`
+refuses the level even when a permission mod allows it. A refused call stops the program with a line in the robot log
+that names the level and the game rule.
 
 ## Protection
 
@@ -85,6 +95,10 @@ Game rules are set per world with `/gamerule`, by ops. All values and details ar
 | `halisoncode:protect_world` | `false` | `true` lets players without building rights build only above Allow blocks. |
 | `halisoncode:robot_camera` | `owner` | Who may use the robot camera: `owner`, `ops` or `off`. |
 | `halisoncode:pause_on_lost_focus` | `false` | `true` pauses the host's game when its window loses focus, as F3+P does. |
+| `halisoncode:world_calls` | `builders` | Who may use program calls that change blocks without a robot. |
+| `halisoncode:entity_calls` | `ops` | Who may use program calls that spawn, change or remove other entities. |
+| `halisoncode:game_calls` | `ops` | Who may use program calls that change time, weather, game mode and game rules. |
+| `halisoncode:command_calls` | `off` | Who may use program calls that run a Minecraft command. |
 
 ## Limits per tick
 

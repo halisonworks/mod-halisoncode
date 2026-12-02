@@ -232,6 +232,10 @@ public final class NeoForgeSmokeGameTests {
         helper.assertValueEqual(BuiltInRegistries.GAME_RULE.getKey(HalisonCode.ENABLED.get()), id("enabled"), "enabled id");
         helper.assertValueEqual(rules.get(HalisonCode.ENABLED.get()), true, "enabled default");
         helper.assertValueEqual(rules.get(HalisonCode.PROTECT_WORLD.get()), false, "protect_world default");
+        helper.assertValueEqual(rules.get(HalisonCode.WORLD_CALLS.get()), halisoncode.CallRule.builders, "world_calls default");
+        helper.assertValueEqual(rules.get(HalisonCode.ENTITY_CALLS.get()), halisoncode.CallRule.ops, "entity_calls default");
+        helper.assertValueEqual(rules.get(HalisonCode.GAME_CALLS.get()), halisoncode.CallRule.ops, "game_calls default");
+        helper.assertValueEqual(rules.get(HalisonCode.COMMAND_CALLS.get()), halisoncode.CallRule.off, "command_calls default");
         helper.assertValueEqual(BuiltInRegistries.BLOCK.getKey(HalisonCode.ALLOW.get()), id("allow"), "allow block id");
         helper.assertValueEqual(BuiltInRegistries.ITEM.getKey(HalisonCode.DENY.get().asItem()), id("deny"), "deny item id");
         helper.assertValueEqual(BuiltInRegistries.ITEM.getKey(HalisonCode.BORDER.get().asItem()), id("border"), "border item id");
@@ -264,6 +268,10 @@ public final class NeoForgeSmokeGameTests {
         helper.assertValueEqual(HalisonCode.ENABLED.get().getId(), "halisoncode:enabled", "enabled name");
         helper.assertValueEqual(HalisonCode.enabled(server), true, "enabled default");
         helper.assertValueEqual(HalisonCode.protectWorld(server), false, "protect_world default");
+        helper.assertValueEqual(HalisonCode.worldCalls(server), halisoncode.CallRule.builders, "world_calls default");
+        helper.assertValueEqual(HalisonCode.entityCalls(server), halisoncode.CallRule.ops, "entity_calls default");
+        helper.assertValueEqual(HalisonCode.gameCalls(server), halisoncode.CallRule.ops, "game_calls default");
+        helper.assertValueEqual(HalisonCode.commandCalls(server), halisoncode.CallRule.off, "command_calls default");
         helper.assertValueEqual(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(HalisonCode.DENY.get().asItem()).toString(), "halisoncode:deny", "deny item id");
         helper.assertValueEqual(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(HalisonCode.BORDER.get().asItem()).toString(), "halisoncode:border", "border item id");
         helper.assertValueEqual(HalisonCode.robotCamera(server), RobotCamera.Mode.owner, "robot_camera default");

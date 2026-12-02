@@ -1,5 +1,6 @@
 package halisoncode.gametest;
 
+import halisoncode.CallRule;
 import halisoncode.HalisonCode;
 import halisoncode.api.Signals;
 import halisoncode.McCompat;
@@ -18,6 +19,7 @@ import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
@@ -27,6 +29,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.server.level.ChunkTrackingView;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
@@ -434,6 +437,58 @@ public class RelayGameTests {
                 each.leave();
             }
         });
+    }
+
+    // Issue #507: each call level follows its game rule; off refuses even what a permission mod allows.
+    @GameTest
+    public void callLevelsFollowTheirGameRules(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer builder = helper.makeMockServerPlayerInLevel();
+        builder.addTag(halisoncode.BuildArea.BUILDER_TAG);
+        ServerPlayer op = helper.makeMockServerPlayerInLevel();
+        GameTestCompat.op(op);
+        Map<Permission, String> rules = Map.of(Permission.WORLD, "world_calls", Permission.ENTITIES, "entity_calls",
+                Permission.GAME, "game_calls", Permission.COMMANDS, "command_calls");
+        Map<Permission, CallRule> defaults = Map.of(Permission.WORLD, CallRule.builders, Permission.ENTITIES, CallRule.ops,
+                Permission.GAME, CallRule.ops, Permission.COMMANDS, CallRule.off);
+        try {
+            helper.assertTrue(Permission.PLAYER.allows(plain), "the player level is for everybody");
+            for (Permission level : rules.keySet()) {
+                helper.assertValueEqual(rule(server, level), defaults.get(level), rules.get(level) + " default");
+                for (CallRule value : CallRule.values()) {
+                    server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "gamerule halisoncode:" + rules.get(level) + " " + value);
+                    helper.assertValueEqual(rule(server, level), value, rules.get(level) + " set to " + value);
+                    String what = level.path() + " at " + value;
+                    helper.assertValueEqual(level.allows(plain), value == CallRule.everybody, what + ", a player");
+                    helper.assertValueEqual(level.allows(builder), value == CallRule.everybody || value == CallRule.builders, what + ", a builder");
+                    helper.assertValueEqual(level.allows(op), value != CallRule.off, what + ", an operator");
+                    PermissionOverrides.set(plain.getUUID(), level, true);
+                    PermissionOverrides.set(op.getUUID(), level, false);
+                    helper.assertValueEqual(level.allows(plain), value != CallRule.off, what + ", a player the permission mod allows");
+                    helper.assertTrue(!level.allows(op), what + ", an operator the permission mod refuses");
+                    PermissionOverrides.clear(plain.getUUID());
+                    PermissionOverrides.clear(op.getUUID());
+                }
+                server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "gamerule halisoncode:" + rules.get(level) + " " + defaults.get(level));
+            }
+            helper.assertValueEqual(Permission.ENTITIES.refusal("mobs.spawn"),
+                    "mobs.spawn needs the level entities: ask an operator, or see /gamerule halisoncode:entity_calls", "refusal");
+        } finally {
+            GameTestCompat.deop(op);
+            PermissionOverrides.clear(plain.getUUID());
+            PermissionOverrides.clear(op.getUUID());
+        }
+        helper.succeed();
+    }
+
+    private static CallRule rule(MinecraftServer server, Permission level) {
+        return switch (level) {
+            case WORLD -> halisoncode.HalisonCode.worldCalls(server);
+            case ENTITIES -> halisoncode.HalisonCode.entityCalls(server);
+            case GAME -> halisoncode.HalisonCode.gameCalls(server);
+            default -> halisoncode.HalisonCode.commandCalls(server);
+        };
     }
 
     // Issue #26: an operator is teleported to the middle of the block; outside the build height is refused.

@@ -130,11 +130,19 @@ public class SavedRobotGameTests {
         helper.assertValueEqual(BuiltInRegistries.GAME_RULE.getKey(HalisonCode.ROBOT_CAMERA.get()).toString(), "halisoncode:robot_camera", "robot_camera");
         helper.assertValueEqual(BuiltInRegistries.GAME_RULE.getKey(HalisonCode.MAX_ROBOTS.get()).toString(), "halisoncode:max_robots", "max_robots");
         helper.assertValueEqual(BuiltInRegistries.GAME_RULE.getKey(HalisonCode.PAUSE_ON_LOST_FOCUS.get()).toString(), "halisoncode:pause_on_lost_focus", "pause_on_lost_focus");
+        helper.assertValueEqual(BuiltInRegistries.GAME_RULE.getKey(HalisonCode.WORLD_CALLS.get()).toString(), "halisoncode:world_calls", "world_calls");
+        helper.assertValueEqual(BuiltInRegistries.GAME_RULE.getKey(HalisonCode.ENTITY_CALLS.get()).toString(), "halisoncode:entity_calls", "entity_calls");
+        helper.assertValueEqual(BuiltInRegistries.GAME_RULE.getKey(HalisonCode.GAME_CALLS.get()).toString(), "halisoncode:game_calls", "game_calls");
+        helper.assertValueEqual(BuiltInRegistries.GAME_RULE.getKey(HalisonCode.COMMAND_CALLS.get()).toString(), "halisoncode:command_calls", "command_calls");
         //?} else {
         /*helper.assertValueEqual(HalisonCode.FREE_ITEMS.get().getId(), "halisoncode:free_items", "free_items");
         helper.assertValueEqual(HalisonCode.ROBOT_CAMERA.get().getId(), "halisoncode:robot_camera", "robot_camera");
         helper.assertValueEqual(HalisonCode.MAX_ROBOTS.get().getId(), "halisoncode:max_robots", "max_robots");
         helper.assertValueEqual(HalisonCode.PAUSE_ON_LOST_FOCUS.get().getId(), "halisoncode:pause_on_lost_focus", "pause_on_lost_focus");
+        helper.assertValueEqual(HalisonCode.WORLD_CALLS.get().getId(), "halisoncode:world_calls", "world_calls");
+        helper.assertValueEqual(HalisonCode.ENTITY_CALLS.get().getId(), "halisoncode:entity_calls", "entity_calls");
+        helper.assertValueEqual(HalisonCode.GAME_CALLS.get().getId(), "halisoncode:game_calls", "game_calls");
+        helper.assertValueEqual(HalisonCode.COMMAND_CALLS.get().getId(), "halisoncode:command_calls", "command_calls");
         *///?}
         var commands = helper.getLevel().getServer().getCommands().getDispatcher().getRoot();
         helper.assertTrue(commands.getChild("robot") != null && commands.getChild("halisoncode") != null, "the commands /robot and /halisoncode");
