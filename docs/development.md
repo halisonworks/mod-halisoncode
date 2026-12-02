@@ -87,7 +87,7 @@ The same task runs the end-to-end test (issue #135), `EditorEndToEndClientGameTe
 
 ### Editor test suite
 
-`./gradlew :fabric:26.3:editorTest` (issue #136; not part of `build`, CI runs it in the `build` job after the Gradle build). Build the target first, as for the jar. It needs Node.js on PATH and Playwright's headless Chromium (`node node_modules/playwright-core/cli.js install chromium-headless-shell` in `e2e/` once).
+`./gradlew :fabric:26.3:editorTest` (issue #136; not part of `build`, CI runs it in the `build` job after the Gradle build). Build the target first, as for the jar (`npm run build` and `npm run staticpkg` in `target/`); the suite stops at once when `target/built/packaged` is older than the target's sources, since it would test an old editor. It needs Node.js on PATH and Playwright's headless Chromium (`node node_modules/playwright-core/cli.js install chromium-headless-shell` in `e2e/` once).
 The task runs `npm ci` in `e2e/`, then `e2e/editor-suite.mjs`, which starts the standalone relay itself on port 25591 (`HALISONCODE_TEST_PORT` for another) and reads the editor URL from the relay's output inside the Node process, so the token is never printed or written. It opens the editor in headless Chromium (`en-US`) and checks:
 
 - Every block in the toolbox: the visible `blockId`s are read from `target/libs/core/sims.d.ts` and `ns.ts`, and each needs a test program in `e2e/programs/blocks.mjs` (the suite fails when one is missing). All programs together go JavaScript to Blocks to Python to Blocks to JavaScript; it fails on a grey block, on text that comes back different (a lost or changed argument), and on a block the programs do not make.
