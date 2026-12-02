@@ -511,6 +511,9 @@ signals.send("lamp-red")
 | blokk med id (tall) | `blocks.blockById(20)` | En blokk fra det gamle Minecraft-nummeret sitt, for eksempel 20 for glass. |
 | (blokk) med data (tall) | `blocks.blockWithData(Block.OakPlanks, 2)` | En variant av en blokk, for eksempel bjørkeplanker. Et tall uten Java-blokk gir en feil når du bruker det. |
 | blokken som heter (tekst) | `blocks.blockByName("glass")` | En blokk fra navnet sitt, for eksempel `glass` eller `minecraft:glass`. |
+| forsterker mot (retning) forsinkelse (1 til 4) | `blocks.place(blocks.repeater(CompassDirection.East, 2), pos(1, 0, 0))` | En forsterker som sender signalet den veien. |
+| komparator mot (retning) modus (modus) | `blocks.comparator(CompassDirection.North, ComparatorMode.Subtract)` | En komparator som sender signalet den veien, i sammenlign- eller trekk fra-modus. |
+| spak (posisjon) | `blocks.lever(LeverPosition.BlockSideFacingSouth)` | En spak oppå, på siden av eller under en blokk. Den trenger den blokken. |
 | erstatt (gammel blokk) med (ny blokk) fra (a) til (b) | `blocks.replace(Block.Sand, Block.Grass, pos(-5, -1, -5), pos(5, -1, 5))` | Bytter ut alle blokker av én type i boksen med en annen. Trenger ingen robot (se under). |
 | klon fra (a) til (b) inn i (c) maske (m) modus (m) | `blocks.clone(pos(0, 0, 0), pos(4, 4, 4), pos(8, 0, 0), CloneMask.Replace, CloneMode.Normal)` | Kopierer en boks; (c) er det laveste hjørnet av kopien. Uten luft hopper over luft, flytt tømmer også originalen. Innholdet i kister blir ikke kopiert. Trenger ingen robot. |
 | klon bare (blokk) fra (a) til (b) inn i (c) modus (m) | `blocks.cloneFiltered(pos(0, 0, 0), pos(6, 6, 6), pos(0, 10, 0), Block.GoldBlock, CloneMode.Normal)` | Kopierer bare én type blokk. Trenger ingen robot. |

@@ -150,3 +150,28 @@ declare const enum CloneMode {
     //% block=move
     Move = 2
 }
+// Issue #512: MakeCode's names. halisoncode.robot.BlockStates reads the same numbers from the data value.
+declare const enum ComparatorMode {
+    //% block=compare
+    Compare = 0,
+    //% block=subtract
+    Subtract = 1
+}
+declare const enum LeverPosition {
+    //% block="under a block, pointing east"
+    BlockBottomEastWhenOff = 0,
+    //% block="on a side, facing east"
+    BlockSideFacingEast = 1,
+    //% block="on a side, facing west"
+    BlockSideFacingWest = 2,
+    //% block="on a side, facing south"
+    BlockSideFacingSouth = 3,
+    //% block="on a side, facing north"
+    BlockSideFacingNorth = 4,
+    //% block="on top, pointing south"
+    BlockTopPointsSouthWhenOff = 5,
+    //% block="on top, pointing east"
+    BlockTopPointsEastWhenOff = 6,
+    //% block="under a block, pointing south"
+    BlockBottomPointsSouthWhenOff = 7
+}

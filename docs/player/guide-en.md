@@ -505,6 +505,9 @@ signals.send("lamp-red")
 | block by id (number) | `blocks.blockById(20)` | A block from its old Minecraft number, such as 20 for glass. |
 | (block) with data (number) | `blocks.blockWithData(Block.OakPlanks, 2)` | A variant of a block, such as birch planks. A number with no Java block gives an error when you use it. |
 | block named (text) | `blocks.blockByName("glass")` | A block from its name, such as `glass` or `minecraft:glass`. |
+| repeater towards (direction) delay (1 to 4) | `blocks.place(blocks.repeater(CompassDirection.East, 2), pos(1, 0, 0))` | A repeater that sends its signal that way. |
+| comparator towards (direction) mode (mode) | `blocks.comparator(CompassDirection.North, ComparatorMode.Subtract)` | A comparator that sends its signal that way, in compare or subtract mode. |
+| lever (position) | `blocks.lever(LeverPosition.BlockSideFacingSouth)` | A lever on top of, on the side of or under a block. It needs that block. |
 | replace (old block) with (new block) from (a) to (b) | `blocks.replace(Block.Sand, Block.Grass, pos(-5, -1, -5), pos(5, -1, 5))` | Swaps every block of one kind in the box for another. No robot needed (see below). |
 | clone from (a) to (b) into (c) mask (m) mode (m) | `blocks.clone(pos(0, 0, 0), pos(4, 4, 4), pos(8, 0, 0), CloneMask.Replace, CloneMode.Normal)` | Copies a box; (c) is the lowest corner of the copy. Masked leaves out air, Move also clears the original. Chest contents are not copied. No robot needed. |
 | clone only (block) from (a) to (b) into (c) mode (m) | `blocks.cloneFiltered(pos(0, 0, 0), pos(6, 6, 6), pos(0, 10, 0), Block.GoldBlock, CloneMode.Normal)` | Copies only one kind of block. No robot needed. |
