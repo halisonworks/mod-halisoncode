@@ -238,6 +238,129 @@ public class RelayGameTests {
         helper.succeed();
     }
 
+    // Issue #512: a player with no robot who may use the world level, standing at START in the given game mode.
+    private static Browser worldPlayer(GameTestHelper helper, GameType mode, boolean builder) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(mode);
+        player.snapTo(Vec3.atBottomCenterOf(helper.absolutePos(START)));
+        if (builder) player.addTag(halisoncode.BuildArea.BUILDER_TAG);
+        return new Browser(helper, player, new ArrayList<>());
+    }
+
+    private static String box(GameTestHelper helper, BlockPos from, BlockPos to) {
+        BlockPos p = helper.absolutePos(from), q = helper.absolutePos(to);
+        return p.getX() + "," + p.getY() + "," + p.getZ() + "," + q.getX() + "," + q.getY() + "," + q.getZ();
+    }
+
+    private static String at(GameTestHelper helper, BlockPos pos) {
+        BlockPos p = helper.absolutePos(pos);
+        return p.getX() + "," + p.getY() + "," + p.getZ();
+    }
+
+    // Issue #512 (docs/robot-free-building.md): replace, print, clone and cloneFiltered build as the player in creative
+    // mode, with no robot and no items; clone keeps the facing; move clears the original.
+    @GameTest(maxTicks = 100)
+    public void worldCallsBuildWithoutARobot(GameTestHelper helper) {
+        Browser b = worldPlayer(helper, GameType.CREATIVE, true);
+        for (int x = 3; x <= 5; x++) helper.setBlock(new BlockPos(x, 1, 1), Blocks.STONE);
+        helper.setBlock(new BlockPos(4, 1, 2), Blocks.DIRT);
+        helper.setBlock(new BlockPos(1, 1, 5), Blocks.OAK_STAIRS.defaultBlockState().setValue(net.minecraft.world.level.block.StairBlock.FACING, Direction.WEST));
+        helper.setBlock(new BlockPos(2, 1, 5), Blocks.GOLD_BLOCK);
+        long run = b.start();
+        b.send(cmd(1, run, "blocks.replace", "[20,1," + box(helper, new BlockPos(3, 1, 1), new BlockPos(5, 1, 2)) + "]"));
+        b.send(cmd(2, run, "blocks.print", "[\"I\",41," + at(helper, new BlockPos(1, 1, 7)) + ",1]"));
+        b.send(cmd(3, run, "blocks.clone", "[" + box(helper, new BlockPos(1, 1, 5), new BlockPos(2, 1, 5)) + "," + at(helper, new BlockPos(5, 1, 5)) + ",0,0]"));
+        b.send(cmd(4, run, "blocks.cloneFiltered", "[" + box(helper, new BlockPos(1, 1, 5), new BlockPos(2, 1, 5)) + "," + at(helper, new BlockPos(1, 3, 5)) + ",41,2]"));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(b.find("result", 4) != null, "every call answered");
+            helper.assertValueEqual(b.find("result", 1).get("value").getAsInt(), 3, "three stones replaced");
+            for (int x = 3; x <= 5; x++) helper.assertBlockPresent(Blocks.GLASS, new BlockPos(x, 1, 1));
+            helper.assertBlockPresent(Blocks.DIRT, new BlockPos(4, 1, 2));
+            // "I" is three blocks wide and seven high: a full middle column, the bar on top and at the bottom.
+            helper.assertValueEqual(b.find("result", 2).get("value").getAsInt(), 11, "the letter I");
+            for (int y = 1; y <= 7; y++) helper.assertBlockPresent(Blocks.GOLD_BLOCK, new BlockPos(2, y, 7));
+            helper.assertBlockPresent(Blocks.GOLD_BLOCK, new BlockPos(1, 7, 7));
+            helper.assertBlockPresent(Blocks.GOLD_BLOCK, new BlockPos(3, 1, 7));
+            helper.assertBlockPresent(Blocks.AIR, new BlockPos(1, 4, 7));
+            helper.assertValueEqual(helper.getBlockState(new BlockPos(5, 1, 5)).getValue(net.minecraft.world.level.block.StairBlock.FACING), Direction.WEST, "clone keeps the facing");
+            helper.assertBlockPresent(Blocks.GOLD_BLOCK, new BlockPos(6, 1, 5));
+            // cloneFiltered with move: only the gold went up, and its original is gone; the stairs stay.
+            helper.assertBlockPresent(Blocks.GOLD_BLOCK, new BlockPos(2, 3, 5));
+            helper.assertBlockPresent(Blocks.AIR, new BlockPos(1, 3, 5));
+            helper.assertBlockPresent(Blocks.AIR, new BlockPos(2, 1, 5));
+            helper.assertBlockPresent(Blocks.OAK_STAIRS, new BlockPos(1, 1, 5));
+            helper.assertTrue(RobotManager.robot(b.player().getUUID()) == null, "no robot was needed");
+            b.leave();
+        });
+    }
+
+    // Issue #512, decision 2: survival needs free items (here by permission) and leaves no drops; adventure and
+    // spectator are refused, and so is a player the world_calls rule (builders) does not allow.
+    @GameTest(maxTicks = 100)
+    public void worldCallsFollowGameModeAndLevel(GameTestHelper helper) {
+        Browser survival = worldPlayer(helper, GameType.SURVIVAL, true);
+        PermissionOverrides.set(survival.player().getUUID(), Permission.FREE_ITEMS, false);
+        Browser free = worldPlayer(helper, GameType.SURVIVAL, true);
+        PermissionOverrides.set(free.player().getUUID(), Permission.FREE_ITEMS, true);
+        Browser adventure = worldPlayer(helper, GameType.ADVENTURE, true);
+        Browser plain = worldPlayer(helper, GameType.CREATIVE, false);
+        helper.setBlock(new BlockPos(3, 1, 3), Blocks.STONE);
+        String stone = "[0,1," + box(helper, new BlockPos(3, 1, 3), new BlockPos(3, 1, 3)) + "]";
+        survival.send(cmd(1, survival.start(), "blocks.replace", stone));
+        adventure.send(cmd(1, adventure.start(), "blocks.replace", stone));
+        plain.send(cmd(1, plain.start(), "blocks.replace", stone));
+        free.send(cmd(1, free.start(), "blocks.replace", stone));
+        helper.assertValueEqual(errorCode(survival, 1), "NO_ITEMS", "survival without free items");
+        helper.assertTrue(survival.find("error", 1).get("message").getAsString().contains("halisoncode:free_items"), "says what to ask for");
+        helper.assertValueEqual(errorCode(adventure, 1), "NO_PERMISSION", "adventure");
+        helper.assertValueEqual(errorCode(plain, 1), "NO_PERMISSION", "not a builder");
+        helper.assertValueEqual(plain.find("error", 1).get("message").getAsString(),
+                "blocks.replace needs the level world: ask an operator, or see /gamerule halisoncode:world_calls", "the refusal names the level");
+        helper.succeedWhen(() -> {
+            helper.assertTrue(free.find("result", 1) != null, "survival with free items");
+            helper.assertBlockPresent(Blocks.AIR, new BlockPos(3, 1, 3));
+            helper.assertTrue(helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    new net.minecraft.world.phys.AABB(helper.absolutePos(new BlockPos(3, 1, 3))).inflate(2)).isEmpty(), "no drops");
+            for (Browser b : List.of(survival, free, adventure, plain)) {
+                PermissionOverrides.clear(b.player().getUUID());
+                b.leave();
+            }
+        });
+    }
+
+    // Issue #512, decisions 3 to 5: too far from the player or too big is refused before anything changes; a block in
+    // a Deny column is skipped and counted; a player who loses the level gets the waiting call refused at its tick.
+    @GameTest(maxTicks = 100)
+    public void worldCallsKeepToRangeAndProtection(GameTestHelper helper) {
+        Browser b = worldPlayer(helper, GameType.CREATIVE, false);
+        PermissionOverrides.set(b.player().getUUID(), Permission.WORLD, true);
+        helper.setBlock(new BlockPos(3, 1, 3), Blocks.STONE);
+        helper.setBlock(new BlockPos(4, 1, 3), Blocks.STONE);
+        helper.setBlock(new BlockPos(4, 0, 3), HalisonCode.DENY.get());
+        long run = b.start();
+        b.send(cmd(1, run, "blocks.replace", "[20,1," + box(helper, new BlockPos(3, 1, 3), new BlockPos(4, 1, 3)) + "]"));
+        b.send(cmd(2, run, "blocks.replace", "[20,1," + box(helper, new BlockPos(3, 1, 40), new BlockPos(3, 1, 40)) + "]"));
+        b.send(cmd(3, run, "blocks.replace", "[20,1," + box(helper, new BlockPos(-20, 1, -20), new BlockPos(20, 30, 20)) + "]"));
+        b.send(cmd(4, run, "blocks.print", "[\"I\",41," + at(helper, new BlockPos(1, 1, 7)) + ",1]"));
+        helper.assertValueEqual(errorCode(b, 3), "OUT_OF_RANGE", "more than 32768 blocks");
+        // Once the far call is refused, the print is next in the queue: take the level away before its tick.
+        helper.onEachTick(() -> {
+            if (b.find("error", 2) != null) PermissionOverrides.set(b.player().getUUID(), Permission.WORLD, false);
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(b.find("result", 1) != null, "the replace answered");
+            helper.assertValueEqual(b.find("result", 1).get("value").getAsInt(), 1, "one block changed");
+            helper.assertTrue(b.find("result", 1).get("message").getAsString().startsWith("1 blocks were not changed"), "one refused and counted");
+            helper.assertBlockPresent(Blocks.GLASS, new BlockPos(3, 1, 3));
+            helper.assertBlockPresent(Blocks.STONE, new BlockPos(4, 1, 3));
+            helper.assertValueEqual(errorCode(b, 2), "OUT_OF_RANGE", "33 blocks or more from the player");
+            helper.assertValueEqual(errorCode(b, 4), "NO_PERMISSION", "the level was taken away");
+            helper.assertBlockPresent(Blocks.AIR, new BlockPos(2, 1, 7));
+            PermissionOverrides.clear(b.player().getUUID());
+            b.leave();
+        });
+    }
+
     @GameTest
     public void badMessagesGetErrorsAndKeepThePlayer(GameTestHelper helper) {
         Browser b = browser(helper);

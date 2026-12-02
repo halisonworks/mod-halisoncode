@@ -173,6 +173,12 @@ class ProtocolTest {
         assertEquals(new RobotCommand(RobotCommand.Op.GROUND_POSITION, 5, 90, -7), sim("positions.groundPosition", "[5,90,-7]"));
         assertEquals(new RobotCommand(RobotCommand.Op.TEST_FOR_BLOCK, 11, 5, 90, -7, 0, 0, null), sim("blocks.testForBlock", "[11,5,90,-7]"));
         assertEquals(new RobotCommand(RobotCommand.Op.BLOCK_BY_NAME, 0, 0, 0, "glass"), sim("blocks.blockByName", "[\"glass\"]"));
+        assertEquals(new RobotCommand(RobotCommand.Op.REPLACE, 1, 2, 3, 4, 5, 6, 12, 2, null), sim("blocks.replace", "[12,2,1,2,3,4,5,6]"));
+        assertEquals(new RobotCommand(RobotCommand.Op.CLONE, 0, 0, 0, 2, 2, 2, RobotCommand.ANY_BLOCK, 0, null, List.of(5, 0, 0, 0)),
+                sim("blocks.clone", "[0,0,0,2,2,2,5,0,0,0,0]"));
+        assertEquals(new RobotCommand(RobotCommand.Op.CLONE, 0, 0, 0, 2, 2, 2, 41, 1, null, List.of(0, 5, 0, 2)),
+                sim("blocks.cloneFiltered", "[0,0,0,2,2,2,0,5,0,41,2]"));
+        assertEquals(new RobotCommand(RobotCommand.Op.PRINT, 1, 2, 3, 1, 0, 0, 41, 0, "Hi"), sim("blocks.print", "[\"Hi\",41,1,2,3,1]"));
         assertEquals(new RobotCommand(RobotCommand.Op.FIND_BLOCK, 17, 16), sim("agent.findNearest", "[17,16]"));
         assertEquals(new RobotCommand(RobotCommand.Op.FIND_CATEGORY, 2, 32), sim("agent.findNearestCategory", "[2,32]"));
         assertEquals(new RobotCommand(RobotCommand.Op.SAY, 0, 0, 0, "Hello!"), sim("agent.say", "[\"Hello!\"]"));

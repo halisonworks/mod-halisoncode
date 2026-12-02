@@ -26,6 +26,8 @@ class ProtocolFuzzTest {
             cmd("agent.drop", "[1,3,5]"), cmd("agent.dropAll", "[5]"), cmd("agent.transfer", "[10,1,2]"),
             cmd("agent.getPosition", "[]"), cmd("agent.getOrientation", "[]"), cmd("positions.toWorld", "[1,0,-1,2]"), cmd("positions.groundPosition", "[5,90,-7]"),
             cmd("blocks.testForBlock", "[11,5,90,-7]"), cmd("blocks.blockByName", "[\"glass\"]"),
+            cmd("blocks.replace", "[12,2,1,2,3,4,5,6]"), cmd("blocks.clone", "[0,0,0,2,2,2,5,0,0,0,0]"),
+            cmd("blocks.cloneFiltered", "[0,0,0,2,2,2,0,5,0,41,2]"), cmd("blocks.print", "[\"Hi\",41,1,2,3,1]"),
             cmd("agent.findNearest", "[17,16]"), cmd("agent.findNearestCategory", "[2,32]"), cmd("agent.say", "[\"Hello!\"]"),
             cmd("agent.storeItems", "[0,0]"), cmd("agent.takeItems", "[4,54,64]"), cmd("agent.takeItem", "[1,4,10]"),
             cmd("agent.containerCount", "[0,1]"), cmd("agent.containerSize", "[5]"), cmd("agent.sortContainer", "[0]"),

@@ -120,6 +120,11 @@
   "CameraMode.Eyes|block": "øyne",
   "CameraMode.Follow|block": "følg",
   "CameraMode.Off|block": "av",
+  "CloneMask.Masked|block": "uten luft",
+  "CloneMask.Replace|block": "erstatt",
+  "CloneMode.Force|block": "tving",
+  "CloneMode.Move|block": "flytt",
+  "CloneMode.Normal|block": "normal",
   "CompassDirection.East|block": "øst",
   "CompassDirection.North|block": "nord",
   "CompassDirection.South|block": "sør",
@@ -475,9 +480,13 @@
   "blocks.blockById|block": "blokk med id %id",
   "blocks.blockByName|block": "blokken som heter %name",
   "blocks.blockWithData|block": "%block=halisoncode_block|med data %data",
+  "blocks.cloneFiltered|block": "klon bare %block|fra %begin=positions_pos|til %end=positions_pos|inn i %destination=positions_pos|modus %mode",
+  "blocks.clone|block": "klon fra %begin=positions_pos|til %end=positions_pos|inn i %destination=positions_pos|maske %mask|modus %mode",
   "blocks.fill|block": "fyll med %block|fra %from=positions_pos|til %to=positions_pos|%operator",
   "blocks.onBlockBroken|block": "når %block blir ødelagt",
   "blocks.place|block": "plasser %block|ved %position=positions_pos",
+  "blocks.print|block": "skriv %text|med %block|ved %position=positions_pos|mot %direction",
+  "blocks.replace|block": "erstatt %oldblock|med %newblock|fra %from=positions_pos|til %to=positions_pos",
   "blocks.testForBlock|block": "test om %block|er ved %position=positions_pos",
   "builder.face|block": "bygger vend mot %direction",
   "builder.fill|block": "bygger fyll fra merke med %block|%operator",
@@ -541,5 +550,6 @@
   "{id:group}Inventory": "Inventar",
   "{id:group}Measuring": "Måling",
   "{id:group}Movement": "Bevegelse",
-  "{id:group}Sensors": "Sensorer"
+  "{id:group}Sensors": "Sensorer",
+  "{id:group}Without a robot": "Uten robot"
 }

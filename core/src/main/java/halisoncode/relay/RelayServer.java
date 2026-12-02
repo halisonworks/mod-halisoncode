@@ -881,7 +881,8 @@ public final class RelayServer implements AutoCloseable {
                 // followPath: no world, so the path ends at once (PathStop.End)
                 case "agent.followPath" -> 0;
                 // building: no world, so no block changed
-                case "blocks.fill", "shapes.line", "shapes.circle", "shapes.sphere", "shapes.maze" -> 0;
+                case "blocks.fill", "shapes.line", "shapes.circle", "shapes.sphere", "shapes.maze",
+                        "blocks.replace", "blocks.clone", "blocks.cloneFiltered", "blocks.print" -> 0;
                 // as if the player stood at 0 0 0 facing south, where relative and local both equal the offsets
                 // no world, so every position holds air; a name is looked up as the server does
                 case "blocks.testForBlock" -> msg.get("args") instanceof JsonArray a && a.size() == 4 && a.get(0).isJsonPrimitive() && a.get(0).getAsJsonPrimitive().isNumber() && a.get(0).getAsInt() == 0;

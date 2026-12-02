@@ -505,6 +505,10 @@ signals.send("lamp-red")
 | block by id (number) | `blocks.blockById(20)` | A block from its old Minecraft number, such as 20 for glass. |
 | (block) with data (number) | `blocks.blockWithData(Block.OakPlanks, 2)` | A variant of a block, such as birch planks. A number with no Java block gives an error when you use it. |
 | block named (text) | `blocks.blockByName("glass")` | A block from its name, such as `glass` or `minecraft:glass`. |
+| replace (old block) with (new block) from (a) to (b) | `blocks.replace(Block.Sand, Block.Grass, pos(-5, -1, -5), pos(5, -1, 5))` | Swaps every block of one kind in the box for another. No robot needed (see below). |
+| clone from (a) to (b) into (c) mask (m) mode (m) | `blocks.clone(pos(0, 0, 0), pos(4, 4, 4), pos(8, 0, 0), CloneMask.Replace, CloneMode.Normal)` | Copies a box; (c) is the lowest corner of the copy. Masked leaves out air, Move also clears the original. Chest contents are not copied. No robot needed. |
+| clone only (block) from (a) to (b) into (c) mode (m) | `blocks.cloneFiltered(pos(0, 0, 0), pos(6, 6, 6), pos(0, 10, 0), Block.GoldBlock, CloneMode.Normal)` | Copies only one kind of block. No robot needed. |
+| print (text) of (block) at (position) along (direction) | `blocks.print("HI", Block.GoldBlock, pos(2, 0, 2), CompassDirection.East)` | Writes text with blocks, letters 7 blocks high. No robot needed. |
 | on (block) broken | `blocks.onBlockBroken(Block.DiamondOre, function () { })` | Runs its code when you break that kind of block by hand. See "React to blocks, redstone and the day" above. |
 | line of (block) from (a) to (b) | `shapes.line(Block.OakPlanks, pos(0, 0, 1), pos(5, 3, 1))` | A straight line of blocks. |
 | circle of (block) center (c) radius (r) around (axis) (how) | `shapes.circle(Block.Stone, pos(0, 0, 8), 5, Axis.Y, ShapeOperation.Outline)` | A circle; around Y it lies flat on the ground. |
@@ -517,6 +521,8 @@ signals.send("lamp-red")
 | builder place (block), builder position | `builder.place(Block.Torch)` | Places a block where the builder is, or tells where it is. |
 
 The robot builds all of this, so it must be within 32 blocks of every part. In survival it uses the blocks in its inventory and stops when they run out. Then it says why, over its head and in the log under the simulator (for example "I have no stone in my inventory."; over the robot in the game's language, in the log in the editor's), and the call fails with `NO_ITEMS`, which JavaScript and Python can catch (see [Errors](#errors-and-checking-your-own-program)); in creative mode, or with the game rule `halisoncode:free_items`, it needs none. Blocks that are in the way are broken and go into the robot.
+
+Replace, clone, clone only and print need no robot: you build yourself. They work in creative mode, or in survival with free items (the game rule `halisoncode:free_items`), and never use items or leave drops. Everything they change must be within 32 blocks of where you stand, at most 32768 blocks at once. The server decides who may use them with the game rule `halisoncode:world_calls` (by default operators and builders). Blocks that are protected, for example by a Deny block or spawn protection, are left as they are, and the log says how many.
 
 The Console category has "say (text)" (`console.log("text")`). It writes to the log under the simulator.
 

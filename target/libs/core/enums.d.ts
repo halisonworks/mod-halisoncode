@@ -124,7 +124,7 @@ declare const enum ShapeOperation {
     //% block=hollow
     Hollow = 2
 }
-// The builder's facing (issue #90), clockwise from north; only the editor uses these numbers.
+// The builder's facing (issue #90), clockwise from north. blocks.print (issue #512) sends the same numbers.
 declare const enum CompassDirection {
     //% block=north
     North = 0,
@@ -134,4 +134,19 @@ declare const enum CompassDirection {
     South = 2,
     //% block=west
     West = 3
+}
+// Issue #512: MakeCode's names. halisoncode.robot.RobotCommand uses the same numbers (CLONE_REPLACE, CLONE_NORMAL).
+declare const enum CloneMask {
+    //% block=replace
+    Replace = 0,
+    //% block=masked
+    Masked = 1
+}
+declare const enum CloneMode {
+    //% block=normal
+    Normal = 0,
+    //% block=force
+    Force = 1,
+    //% block=move
+    Move = 2
 }

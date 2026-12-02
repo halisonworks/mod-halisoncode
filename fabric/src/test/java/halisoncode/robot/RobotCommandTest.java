@@ -84,6 +84,19 @@ class RobotCommandTest {
         assertEquals(Result.Code.BAD_ARGS, rejected("blocks.testForBlock", 1, 0, 64));
         assertEquals(Result.Code.OUT_OF_RANGE, rejected("blocks.testForBlock", 0, 0, 30_000_001, 0));
         assertEquals(Result.Code.BAD_ARGS, rejected("blocks.blockByName", 5));
+        // The world calls: at most 32768 blocks, a known old block, a normal clone that does not overlap itself, a
+        // block to print with and a text of 1 to 32 characters.
+        assertEquals(Result.Code.OUT_OF_RANGE, rejected("blocks.replace", 1, 0, 0, 0, 0, 32, 32, 32));
+        assertEquals(Result.Code.BAD_ARGS, rejected("blocks.replace", 1, 5 | 9 << 16, 0, 0, 0, 1, 1, 1));
+        assertEquals(Result.Code.BAD_ARGS, rejected("blocks.clone", 0, 0, 0, 4, 4, 4, 2, 0, 0, 0, 0));
+        assertEquals(Result.Code.BAD_ARGS, rejected("blocks.clone", 0, 0, 0, 4, 4, 4, 9, 0, 0, 2, 0));
+        assertEquals(Result.Code.BAD_ARGS, rejected("blocks.clone", 0, 0, 0, 4, 4, 4, 9, 0, 0, 0, 3));
+        assertEquals(Result.Code.OUT_OF_RANGE, rejected("blocks.clone", 0, 0, 0, 4, 4, 4, 29_999_998, 0, 0, 0, 0));
+        assertEquals(Result.Code.BAD_ARGS, rejected("blocks.cloneFiltered", 0, 0, 0, 4, 4, 4, 9, 0, 0, 999, 0));
+        assertEquals(Result.Code.BAD_ARGS, rejected("blocks.print", "Hi", 0, 0, 0, 0, 1));
+        assertEquals(Result.Code.OUT_OF_RANGE, rejected("blocks.print", "", 1, 0, 0, 0, 1));
+        assertEquals(Result.Code.OUT_OF_RANGE, rejected("blocks.print", "x".repeat(RobotCommand.MAX_PRINT + 1), 1, 0, 0, 0, 1));
+        assertEquals(Result.Code.BAD_ARGS, rejected("blocks.print", "Hi", 1, 0, 0, 0, 4));
         assertEquals(Result.Code.BAD_ARGS, rejected("blocks.blockByName", "s".repeat(RobotCommand.MAX_BLOCK_NAME + 1)));
     }
 

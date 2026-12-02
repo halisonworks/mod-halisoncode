@@ -169,6 +169,7 @@ Every op runs on one of these routes. A new op must use one of them. A new route
 |---|---|---|
 | immediate | At once, in the message's tick | Run must be current; the inbox limit `messagesPerTick` before routing |
 | player queue | One call per player per tick | Run must be current; `queueLength` waiting per player; player online |
+| player build queue | One world call per player at a time, over as many ticks as it needs (issue #512) | Run must be current; `queueLength` waiting per player; player online; the `world` level, game mode and free items checked every tick; `buildBlocksPerTick` shared with the robots (each building player counts as one more player) and `scanBlocksPerTick` |
 | robot queue | On the tick, round robin over robots | Run must be current; `queueLength` per robot; shared `actionsPerTick`, `millisPerTick`, `scanBlocksPerTick`, `pathNodesPerTick`, `buildBlocksPerTick`, fair between players |
 
 - Today `positions.toWorld` and `agent.camera` are immediate, the player calls use the player queue, and every robot
@@ -177,9 +178,8 @@ Every op runs on one of these routes. A new op must use one of them. A new route
   get around it.
 - Stop, pause and resume act on every route of the run. Today they only reach robot queues; the player queue drops
   its waiting calls when the run ends (`PlayerApi.java:59`). That stays.
-- Robot-free building will need a route that runs over many ticks with the build budget but without a robot. Whether
-  that is a per-player build queue or something else is for #367 and #366. This record only rules out a route without
-  a per-tick limit.
+- Robot-free building runs on the player build queue (#367 decided it, #512 built it: `WorldBuilds`). The world calls
+  `blocks.replace`, `clone`, `cloneFiltered` and `print` use it; the call answers when its last block is done.
 
 ## Decision 6: refusals
 
