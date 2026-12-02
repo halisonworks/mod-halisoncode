@@ -1,6 +1,6 @@
 # Permission levels for program calls
 
-Issue #507, part of #506. Status: proposed, waiting for the owner's decision. Date: 2026-12-02. Base: `develop` at
+Issue #507, part of #506. Status: decided by the owner on 2026-12-02. Base: `develop` at
 `a8e95de` (after release 0.1.0).
 
 ## Why
@@ -23,7 +23,7 @@ Every call belongs to exactly one level. A call that only reads or computes belo
 | world | Change blocks without a robot: `blocks.replace`, `clone`, `print`, the builder | `halisoncode.world` | game rule `halisoncode:world_calls`, default `builders` |
 | entities | Spawn, change or remove other entities: the `mobs` namespace | `halisoncode.entities` | game rule `halisoncode:entity_calls`, default `ops` |
 | game | Time, weather, game mode, game rules, experience | `halisoncode.game` | game rule `halisoncode:game_calls`, default `ops` |
-| commands | Run a Minecraft command: `player.execute`, `mobs.execute`, `mobs.executeDetect` | `halisoncode.commands` | game rule `halisoncode:command_calls`, default `ops` |
+| commands | Run a Minecraft command: `player.execute`, `mobs.execute`, `mobs.executeDetect` | `halisoncode.commands` | game rule `halisoncode:command_calls`, default `off` |
 
 The existing nodes `halisoncode.build`, `halisoncode.free_items`, `halisoncode.teleport` and `halisoncode.builder` stay as
 they are. They narrow what a level allows; they never widen it.
@@ -34,7 +34,7 @@ The four new game rules take `everybody`, `builders`, `ops` or `off`. `builders`
 `/halisoncode builder add`, the same group as the existing building rights. This matches `halisoncode:robot_camera`,
 which ops already change in game with `/gamerule`.
 
-The issue proposed a setting in `config/halisoncode-server.json` as well. This record leaves it out: two places for the
+The issue proposed a setting in `config/halisoncode-server.json` as well. This record leaves it out (owner, 2026-12-02): two places for the
 same switch would disagree, and a teacher changes a game rule in game without restarting the server. The config file
 keeps holding limits (issue #52).
 
@@ -43,7 +43,7 @@ take either level from a single player.
 
 ## Decision 3: per player through what exists
 
-The issue proposed a command that gives one player one level. This record proposes none for now:
+The issue proposed a command that gives one player one level. This record adds none for now (owner, 2026-12-02):
 
 - A permission mod (LuckPerms) already gives or takes each node per player.
 - Without one, `/halisoncode builder add <player>` puts a player in the `builders` group, which is what a teacher needs
@@ -54,7 +54,7 @@ If #508 shows that a teacher needs more without a permission mod, a command come
 ## Decision 4: who counts as an op
 
 `ops` means command permission level 2 (`McCompat.isGamemaster`), as for `/gamerule`. In singleplayer with cheats on the
-host has it, so the host can use every level. With cheats off the host has `robot`, `player` and whatever the game rules
+host has it, so the host can use every level whose game rule is not `off`. With cheats off the host has `robot`, `player` and whatever the game rules
 give `everybody`, as for vanilla commands.
 
 ## Decision 5: a refused call
@@ -87,15 +87,12 @@ halisoncode:entity_calls". The program stops as for every other error. Nothing i
 `world` calls act as the `player` actor and follow the protection rules that #367 writes down for building without a
 robot. No `world` call is registered before #367 is decided.
 
+## Decision 7: `commands` is off by default
+
+`commands` can do anything an op can, so its game rule starts at `off` (owner, 2026-12-02). An op turns it on with
+`/gamerule halisoncode:command_calls ops` or wider.
+
 ## Done when
 
-- The owner has decided this record (status changed to decided, with the date).
 - The nodes, game rules and refusals are built, with GameTests on both loaders for each level at each game rule value.
 - `docs/server-admin.md` and `docs/commands.md` describe the levels and game rules.
-
-## Open questions for the owner
-
-1. Game rules only, or also the config file as the issue proposed (decision 2)?
-2. No per-level command for now, `builder add` and permission mods instead (decision 3)?
-3. Defaults: `world` for builders, `entities`, `game` and `commands` for ops. Should `commands` be `off` by default
-   instead, since it can do anything an op can?
