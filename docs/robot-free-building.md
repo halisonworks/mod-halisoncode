@@ -134,5 +134,6 @@ the `player queue` route to the capability contract and the test matrix above to
   would copy items. A block with no item form (fire, a portal) is not placed and is counted as not changed.
 - The GameTests `worldCallsBuildWithoutARobot`, `worldCallsFollowGameModeAndLevel` and
   `worldCallsKeepToRangeAndProtection` cover the matrix rows for creative, survival with and without free items,
-  adventure, the level, range, volume, a Deny block and a level taken away during a call. Two players building at
-  once, spawn protection and a disconnect during a build are not yet GameTests.
+  adventure, the level, range, volume, a Deny block and a level taken away during a call.
+  `twoPlayersBuildingShareTheBudget`, `worldBuildStopsWhenThePlayerLeaves` and `worldCallsKeepToSpawnProtection`
+  (#391) cover two players at once, a disconnect during a build and spawn protection.
