@@ -1,6 +1,6 @@
 # Building without a robot: who builds, with what, where
 
-Issue #367, part of #366. Status: proposal, waiting for the owner's decision. Base: `develop` after #528.
+Issue #367, part of #366. Status: decided by the owner on 2026-12-02. Base: `develop` after #528.
 
 ## Why
 
@@ -118,13 +118,7 @@ calls need a robot.
 | Two players building at once | Both finish; together at most `buildBlocksPerTick` changes per tick |
 | `blocks.fill` with a robot, same server | Unchanged: robot inventory and robot range |
 
-## Open for the owner
+## Decided
 
-1. Decision 1: build through a FakePlayer with the player's UUID.
-2. Decision 2: in survival only with free items; no items taken from the player.
-3. Decision 3: 32 blocks from the player, own dimension, loaded chunks.
-4. Decisions 4 to 6 as written.
-
-## Done when
-
-The owner has decided the points above, this record says "decided" with the date, and #511 and #512 can start.
+The owner approved decisions 1 to 6 as written on 2026-12-02. #511 and #512 can start; the first `world` call adds
+the `player queue` route to the capability contract and the test matrix above to the GameTests.

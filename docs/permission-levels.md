@@ -84,8 +84,8 @@ halisoncode:entity_calls". The program stops as for every other error. Nothing i
 | `gameplay.title` for other players, `setGameMode`, `timeSet`, `timeAdd`, `setWeather`, `toggleDownfall`, `xp`, `setGameRule` | #514 | game |
 | `player.execute`, `mobs.execute`, `mobs.executeDetect` | #516 | commands |
 
-`world` calls act as the `player` actor and follow the protection rules that #367 writes down for building without a
-robot. No `world` call is registered before #367 is decided.
+`world` calls act as the `player` actor and follow the protection rules that #367 decided for building without a
+robot: [robot-free-building.md](robot-free-building.md).
 
 ## Decision 7: `commands` is off by default
 
