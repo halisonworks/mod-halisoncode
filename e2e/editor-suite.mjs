@@ -922,10 +922,10 @@ async function savedProjectsSection(browser, url) {
     await context.close();
 }
 
-// Issue #483: MakeCode for Minecraft projects. The file's has teleportToPlayer and FORWARD, calls this editor does not
+// Issue #483: MakeCode for Minecraft projects. The file's has getItemDetail and FORWARD, calls this editor does not
 // know; the link's has only calls it knows.
 const MINECRAFT_JS = `player.onChat("square", function () {
-    agent.teleportToPlayer()
+    agent.getItemDetail(1)
     for (let index = 0; index < 4; index++) {
         agent.move(FORWARD, 3)
         agent.turn(TurnDirection.Right)
@@ -976,13 +976,13 @@ async function importSection(browser, url) {
         await report.waitFor();
         const text = (await report.innerText()).replace(/\s+/g, " ");
         await page.screenshot({ path: join(shots, `import-${how}.png`) });
-        const listed = unknown ? /agent\.teleportToPlayer line 2\b/.test(text) && /FORWARD line 4\b/.test(text) : /uses only calls that Halison Code knows/.test(text);
+        const listed = unknown ? /agent\.getItemDetail line 2\b/.test(text) && /FORWARD line 4\b/.test(text) : /uses only calls that Halison Code knows/.test(text);
         check(listed && !/agent\.move|agent\.turn|player\.onChat/.test(text), what, `report: ${text}`);
         await report.locator("button").click();
         await editor.settle(page, () => page.locator("#fileNameInput2").first().inputValue(), n => n === name, `project ${name}`);
         await page.locator("#editortoggle .javascript-menuitem.selected").first().waitFor();
         const js = await editor.settle(page, () => editor.source(page, "ts"), t => t.trim().length > 0, `JavaScript of ${name}`);
-        const marks = unknown ? ["// Halison Code does not know agent.teleportToPlayer", "// Halison Code does not know FORWARD", "agent.move(FORWARD, 3)"] : [];
+        const marks = unknown ? ["// Halison Code does not know agent.getItemDetail", "// Halison Code does not know FORWARD", "agent.move(FORWARD, 3)"] : [];
         for (const line of [...marks, "agent.turn(TurnDirection.Right)"]) check(js.includes(line), what, `JavaScript has no "${line}":\n${js}`);
         check(unknown || !js.includes("Halison Code does not know"), what, `a known call is marked:\n${js}`);
     };
