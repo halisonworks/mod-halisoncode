@@ -6,7 +6,7 @@ It lists every operation the editor exposes and answers, for each one: who execu
 needs a spawned robot today, whether that need is essential or incidental, which checks and limits apply, what is
 saved, where the code is and which test covers it.
 
-Base: `develop` at 58aef43 (release 0.0.7), read on 2026-11-27. Line numbers refer to that commit.
+Base: release 0.0.7, in the history before 2026-11-30, read on 2026-11-27. Line numbers refer to that version.
 
 ## Terms
 

@@ -292,7 +292,7 @@ Effort: **S** under two hours, **M** half a day to two days, **L** more than two
   threat model and test strategy, partly written as a plan ("Status: first draft", "(proposal)", "[UNVERIFIED]"
   markers). The protocol table still says "Message protocol (v1)" while `Protocol.VERSION` is 2 (the `robot` field
   is described inline). README carries much implementation detail (GameTest internals, CI quirks).
-  `docs/makecode-java-mod-research.md` is background research.
+  `docs/archive/makecode-java-mod-research.md` is background research.
 - **Why it matters.** A new contributor cannot tell which parts are decided and built from those that are still a
   plan.
 - **Action.** Split a short `docs/protocol.md` (v2 message reference: types, fields, error codes, limits) out of
