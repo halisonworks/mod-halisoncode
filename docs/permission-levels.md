@@ -67,7 +67,7 @@ halisoncode:entity_calls". The program stops as for every other error. Nothing i
 
 | Calls | Issue | Level |
 |---|---|---|
-| `agent.teleport`, `agent.teleportToPlayer` | #23 | robot (the owner range of #200 still applies) |
+| `agent.teleport`, `agent.teleportToPlayer` | #23 | robot (no limit on the distance to the owner, as #200 decided) |
 | `agent.till`, `attack`, `collect`, `getItemDetail` | #509 | robot |
 | `player.onItemInteracted`, `onTravelled`, `onArrowShot`, `onTeleported`, `onTellCommand` | #392, #513 | player |
 | `player.tell` | #513 | player (to other players only when they are named; chat limits apply) |

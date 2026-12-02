@@ -70,6 +70,11 @@ public record RobotCommand(Op op, int a, int b, int c, int d, int e, int f, int 
         SET_HOME, GO_HOME,
         /** /robot come only, never from the relay (issue #77): walk to the player's block, else teleport there. */
         COME,
+        /**
+         * agent.teleport (issue #23): {@code a, b, c} = world x, y, z, {@code d} = CompassDirection (North 0, East 1, South 2,
+         * West 3). agent.teleportToPlayer takes nothing; the server finds the owner when it runs.
+         */
+        TELEPORT, TELEPORT_TO_PLAYER,
         /** agent.detectEntity / countNearby (issue #86). */
         DETECT_ENTITY, COUNT_NEARBY,
         /** agent.radar (issue #159), detectLiquid and isSafe (#161), freeSlots and isInventoryFull (#162): reads only. */
@@ -375,6 +380,16 @@ public record RobotCommand(Op op, int a, int b, int c, int d, int e, int f, int 
             case "agent.findBounds" -> {
                 arity(op, args, 1);
                 return new RobotCommand(Op.FIND_BOUNDS, FORWARD, upTo(args.get(0), "max", MAX_AREA));
+            }
+            case "agent.teleport" -> {
+                arity(op, args, 4);
+                int facing = integer(args.get(3), "facing");
+                if (facing < 0 || facing > 3) throw new RobotException(Result.Code.OUT_OF_RANGE, "facing must be 0 (north) to 3 (west)");
+                return new RobotCommand(Op.TELEPORT, coordinate(args.get(0), "x"), coordinate(args.get(1), "y"), coordinate(args.get(2), "z"), facing, 0, 0, 0, 0, null);
+            }
+            case "agent.teleportToPlayer" -> {
+                arity(op, args, 0);
+                return new RobotCommand(Op.TELEPORT_TO_PLAYER, 0, 0);
             }
             case "agent.setHome", "agent.goHome" -> {
                 arity(op, args, 0);

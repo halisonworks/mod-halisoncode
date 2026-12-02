@@ -191,6 +191,8 @@ class ProtocolTest {
         assertEquals(new RobotCommand(RobotCommand.Op.IS_OPEN, 3, 0), sim("agent.isOpen", "[3]"));
         assertEquals(new RobotCommand(RobotCommand.Op.REDSTONE_POWER, 5, 0), sim("agent.redstonePower", "[5]"));
         assertEquals(new RobotCommand(RobotCommand.Op.MOVE_TO, 10, -64, 3), sim("agent.moveTo", "[10,-64,3]"));
+        assertEquals(new RobotCommand(RobotCommand.Op.TELEPORT, 10, -64, 3, 2, 0, 0, 0, 0, null), sim("agent.teleport", "[10,-64,3,2]"));
+        assertEquals(new RobotCommand(RobotCommand.Op.TELEPORT_TO_PLAYER, 0, 0), sim("agent.teleportToPlayer", "[]"));
         assertEquals(new RobotCommand(RobotCommand.Op.GO_TO_ROBOT, 0, 0, 0, "Miner"), sim("agent.goToRobot", "[\"Miner\"]"));
         assertEquals(new RobotCommand(RobotCommand.Op.GO_TO_ROBOT, 0, 0, 0, ""), sim("agent.goToRobot", "[\"\"]"));
         assertEquals(new RobotCommand(RobotCommand.Op.FOLLOW_PATH, 0, 0), sim("agent.followPath", "[0]"));

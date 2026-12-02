@@ -666,6 +666,10 @@ public final class RobotManager {
             goToRobot(robot, queue, entry);
             return;
         }
+        if (command.op() == RobotCommand.Op.TELEPORT || command.op() == RobotCommand.Op.TELEPORT_TO_PLAYER) {
+            teleportCall(robot, queue, entry);
+            return;
+        }
         if (command.op() == RobotCommand.Op.FOLLOW_PATH) {
             follow(robot, queue, entry);
             return;
@@ -1212,6 +1216,54 @@ public final class RobotManager {
         } else {
             queue.finish(result);
         }
+    }
+
+    private static final Direction[] COMPASS = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+
+    /**
+     * agent.teleport and agent.teleportToPlayer (issue #23): the robot appears in the block, in the same dimension only.
+     * The block must be loaded, inside the world border and the build height, free, and not in a Border column the
+     * owner may not pass. There is no limit on the distance to the owner (issue #200 decided that for teleport).
+     */
+    private static void teleportCall(RobotEntity robot, RobotQueue queue, RobotQueue.Entry entry) {
+        RobotCommand command = entry.command;
+        ServerLevel level = (ServerLevel) robot.level();
+        BlockPos target;
+        Direction facing = robot.getDirection();
+        if (command.op() == RobotCommand.Op.TELEPORT_TO_PLAYER) {
+            ServerPlayer owner = level.getServer().getPlayerList().getPlayer(robot.owner());
+            if (owner == null) {
+                queue.finish(Result.error(Result.Code.OUT_OF_RANGE, "you are not in the game"));
+                return;
+            }
+            if (owner.level() != level) {
+                queue.finish(Result.error(Result.Code.OUT_OF_RANGE, "you are in another dimension than the robot"));
+                return;
+            }
+            target = spawnBlock(level, owner.blockPosition());
+        } else {
+            target = new BlockPos(command.a(), command.b(), command.c());
+            facing = COMPASS[command.d()];
+        }
+        if (level.isOutsideBuildHeight(target) || !level.getWorldBorder().isWithinBounds(target)) {
+            queue.finish(Result.error(Result.Code.OUT_OF_RANGE, "x=" + target.getX() + " y=" + target.getY() + " z=" + target.getZ() + " is outside the world"));
+            return;
+        }
+        if (!level.isLoaded(target)) {
+            queue.finish(Result.error(Result.Code.UNLOADED, "x=" + target.getX() + " y=" + target.getY() + " z=" + target.getZ() + " is in an unloaded chunk"));
+            return;
+        }
+        if (!halisoncode.BuildArea.robotMayPass(level, robot.owner(), target)) {
+            queue.finish(Result.error(Result.Code.PROTECTED, "x=" + target.getX() + " z=" + target.getZ() + " is behind a Border block"));
+            return;
+        }
+        if (blocked(level, target)) {
+            queue.finish(Result.error(Result.Code.OUT_OF_RANGE, "x=" + target.getX() + " y=" + target.getY() + " z=" + target.getZ() + " is inside a block"));
+            return;
+        }
+        robot.setYRot(facing.toYRot());
+        teleport(robot, queue, entry, target);
+        if (HalisonCode.LOG.detailed()) HalisonCode.LOG.detail("robot: {} teleported to {}.", label(robot), at(target));
     }
 
     // Border columns (issue #481) count as blocked for robots of owners without building rights; each column is

@@ -225,6 +225,30 @@ namespace pxsim.agent {
     }
 
     /**
+     * Move the robot to your block at once, without walking. Only in the same dimension as you.
+     */
+    //% blockId=agent_teleport_to_player block="agent teleport to player"
+    //% group="Movement" weight=95
+    export function teleportToPlayerAsync(): Promise<void> {
+        return call("agent.teleportToPlayer", []);
+    }
+
+    /**
+     * Move the robot to a position at once, without walking, and turn it to a compass direction. The block must be
+     * free and in a loaded chunk in the robot's dimension. Relative positions are worked out from where you stand now.
+     * @param position where to go, eg: pos(0, 0, 5)
+     * @param facing which way to face, eg: CompassDirection.North
+     */
+    //% blockId=agent_teleport block="agent teleport to %position=positions_pos|facing %facing"
+    //% group="Movement" weight=94
+    export async function teleportAsync(position: Position, facing: CompassDirection): Promise<void> {
+        if (!position) return;
+        const r = board().robot; // before the first await, see Robot.on
+        const p = await position.toWorldAsync();
+        return call("agent.teleport", [p.x, p.y, p.z, facing], r);
+    }
+
+    /**
      * Remember where the robot stands now as its home. The home is saved with the robot, also over a restart.
      */
     //% blockId=agent_set_home block="agent set home"
@@ -984,6 +1008,26 @@ namespace pxsim {
         //% blockNamespace=robots weight=88
         moveToAsync(position: Position): Promise<boolean> {
             return this.on(() => agent.moveToAsync(position));
+        }
+
+        /**
+         * Move this robot to your block at once, like agent teleport to player.
+         */
+        //% blockId=robot_teleport_to_player block="%robot=robots_get|teleport to player"
+        //% blockNamespace=robots weight=87
+        teleportToPlayerAsync(): Promise<void> {
+            return this.on(() => agent.teleportToPlayerAsync());
+        }
+
+        /**
+         * Move this robot to a position at once and turn it, like agent teleport.
+         * @param position where to go, eg: pos(0, 0, 5)
+         * @param facing which way to face, eg: CompassDirection.North
+         */
+        //% blockId=robot_teleport block="%robot=robots_get|teleport to %position=positions_pos|facing %facing"
+        //% blockNamespace=robots weight=87
+        teleportAsync(position: Position, facing: CompassDirection): Promise<void> {
+            return this.on(() => agent.teleportAsync(position, facing));
         }
 
         /**

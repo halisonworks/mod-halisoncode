@@ -1341,6 +1341,39 @@ public class RobotGameTests {
         for (int x = 0; x < 8; x++) for (int z = 0; z < 8; z++) helper.setBlock(new BlockPos(x, START.getY() - 1, z), Blocks.STONE);
     }
 
+    // Issue #23: teleport puts the robot in a free block at once and turns it; a block inside a wall is refused.
+    @GameTest(maxTicks = 40)
+    public void teleportToAFreeBlockAndRefuseAWall(GameTestHelper helper) {
+        UUID owner = spawn(helper);
+        BlockPos free = helper.absolutePos(START.south(5).east(3).above(2));
+        BlockPos wall = helper.absolutePos(START.east(5));
+        helper.setBlock(START.east(5), Blocks.STONE);
+        List<Result> results = send(helper, owner, "agent.teleport", free.getX(), free.getY(), free.getZ(), 3);
+        send(results, helper, owner, "agent.teleport", wall.getX(), wall.getY(), wall.getZ(), 0);
+        helper.succeedWhen(() -> {
+            helper.assertValueEqual(results.size(), 2, "both answered");
+            helper.assertTrue(results.get(0).ok(), "the free block");
+            helper.assertValueEqual(results.get(1).code(), Result.Code.OUT_OF_RANGE, "inside a block");
+            helper.assertValueEqual(at(helper, owner), free, "position");
+            helper.assertValueEqual(RobotManager.robot(owner).getDirection(), Direction.WEST, "facing west");
+        });
+    }
+
+    // Issue #23: teleportToPlayer brings the robot to its owner's block.
+    @GameTest(maxTicks = 40)
+    public void teleportToPlayer(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        BlockPos block = helper.absolutePos(START.south(6).east(6));
+        player.snapTo(Vec3.atBottomCenterOf(block));
+        UUID owner = spawn(helper, player.getUUID());
+        List<Result> results = send(helper, owner, "agent.teleportToPlayer");
+        helper.succeedWhen(() -> {
+            helper.assertValueEqual(results.size(), 1, "answered");
+            helper.assertTrue(results.get(0).ok(), "teleported");
+            helper.assertValueEqual(at(helper, owner), block, "in the player's block");
+        });
+    }
+
     // Issue #45: a straight path, flying (gravity off), at the normal move speed.
     @GameTest(maxTicks = 100)
     public void moveToStraightPath(GameTestHelper helper) {
