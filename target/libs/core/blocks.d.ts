@@ -143,6 +143,8 @@ declare const enum Block {
     CraftingTable = 58,
     //% block="furnace" blockIdentity=blocks.block
     Furnace = 61,
+    //% block="lever" blockIdentity=blocks.block
+    Lever = 69,
     //% block="redstone ore" blockIdentity=blocks.block
     RedstoneOre = 73,
     //% block="ice" blockIdentity=blocks.block
@@ -157,6 +159,8 @@ declare const enum Block {
     SoulSand = 88,
     //% block="glowstone" blockIdentity=blocks.block
     Glowstone = 89,
+    //% block="repeater" blockIdentity=blocks.block
+    Repeater = 93,
     //% block="stone bricks" blockIdentity=blocks.block
     StoneBricks = 98,
     //% block="mossy stone bricks" blockIdentity=blocks.block
@@ -173,6 +177,8 @@ declare const enum Block {
     EmeraldOre = 129,
     //% block="emerald block" blockIdentity=blocks.block
     EmeraldBlock = 133,
+    //% block="comparator" blockIdentity=blocks.block
+    Comparator = 149,
     //% block="redstone block" blockIdentity=blocks.block
     RedstoneBlock = 152,
     //% block="quartz block" blockIdentity=blocks.block

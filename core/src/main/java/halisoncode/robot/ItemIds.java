@@ -271,7 +271,7 @@ public final class ItemIds {
 
     /** Modern item id for an item code (or a Block code with an item form), or null. Air is no item. */
     public static String toModern(int code) {
-        return MODERN_BY_CODE.get(code);
+        return MODERN_BY_CODE.get(BlockIds.withoutState(code));
     }
 
     /** Code for a modern item id such as {@code minecraft:coal}, or {@link BlockIds#UNKNOWN}. */

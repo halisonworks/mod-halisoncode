@@ -993,6 +993,8 @@ public final class RobotManager {
                         : HalisonCode.freeItems(robot.level().getServer()) ? "it builds free of charge because game rule halisoncode:free_items is on"
                         : "it builds free of charge because the owner is in creative mode or has the permission halisoncode.free_items");
         boolean overwrite = c.op() != RobotCommand.Op.FILL || c.h() != RobotShapes.KEEP;
+        // Issue #512: a lever, repeater or comparator code carries its state (BlockStates); other blocks are placed as a player would.
+        BlockState exact = BlockIds.hasState(c.g()) ? BlockStates.of(c.g()) : null;
         // A block at least, then as long as this player's part of the tick's time lasts: drops that lie about make it slow.
         for (boolean first = true; buildLeft > 0 && scanLeft > 0 && entry.scan.hasNext() && (first || System.nanoTime() < deadline); scanLeft--, first = false) {
             BlockPos pos = entry.scan.next().immutable();
@@ -1013,7 +1015,8 @@ public final class RobotManager {
                 continue;
             }
             Block target = action == RobotShapes.FLOOR ? floor : block;
-            if (state.is(target) || !state.canBeReplaced() && !overwrite) continue;
+            boolean exactHere = exact != null && target == block;
+            if ((exactHere ? state == exact : state.is(target)) || !state.canBeReplaced() && !overwrite) continue;
             buildLeft--;
             if (!state.canBeReplaced() && !destroy(robot, pos)) {
                 entry.refused++;
@@ -1031,10 +1034,13 @@ public final class RobotManager {
                 return;
             }
             ItemStack stack = free ? new ItemStack(target.asItem()) : robot.inventory().getItem(slot);
-            if (place(robot, stack, pos, Direction.UP, rest -> {
+            BlockHitResult click = exactHere ? BlockStates.click(exact, pos) : new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+            if (place(robot, stack, click, rest -> {
                 if (slot >= 0) robot.inventory().setItem(slot, rest);
-            })) entry.step++;
-            else entry.refused++;
+            })) {
+                entry.step++;
+                if (exactHere && level.getBlockState(pos).is(target) && level.getBlockState(pos) != exact) level.setBlock(pos, exact, Block.UPDATE_ALL);
+            } else entry.refused++;
         }
         if (!entry.scan.hasNext()) buildEnd(robot, queue, entry, null, Result.ok(entry.step));
     }
@@ -1522,11 +1528,15 @@ public final class RobotManager {
 
     // The FakePlayer holds stack and clicks pos on face; rest gets what is left in its hand afterwards.
     private static boolean place(RobotEntity robot, ItemStack stack, BlockPos pos, Direction face, Consumer<ItemStack> rest) {
-        ServerPlayer player = fakePlayer(robot, pos);
+        return place(robot, stack, new BlockHitResult(Vec3.atCenterOf(pos), face, pos, false), rest);
+    }
+
+    // The FakePlayer holds stack and makes the click; rest gets what is left in its hand afterwards.
+    private static boolean place(RobotEntity robot, ItemStack stack, BlockHitResult click, Consumer<ItemStack> rest) {
+        ServerPlayer player = fakePlayer(robot, click.getBlockPos());
         if (player == null) return false;
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
-        boolean placed = player.gameMode.useItemOn(player, robot.level(), stack, InteractionHand.MAIN_HAND,
-                new BlockHitResult(Vec3.atCenterOf(pos), face, pos, false)).consumesAction();
+        boolean placed = player.gameMode.useItemOn(player, robot.level(), stack, InteractionHand.MAIN_HAND, click).consumesAction();
         rest.accept(player.getMainHandItem());
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         return placed;

@@ -1654,9 +1654,9 @@ declare const enum Item {
     //% block="redstone block" blockIdentity=blocks.item
     RedstoneBlock = 152,
     //% block="repeater" blockIdentity=blocks.item
-    Repeater = 1049402,
+    Repeater = 93,
     //% block="comparator" blockIdentity=blocks.item
-    Comparator = 1049403,
+    Comparator = 149,
     //% block="piston" blockIdentity=blocks.item
     Piston = 1049404,
     //% block="sticky piston" blockIdentity=blocks.item
@@ -1678,7 +1678,7 @@ declare const enum Item {
     //% block="target" blockIdentity=blocks.item
     Target = 1049413,
     //% block="lever" blockIdentity=blocks.item
-    Lever = 1049414,
+    Lever = 69,
     //% block="lightning rod" blockIdentity=blocks.item
     LightningRod = 1049415,
     //% block="exposed lightning rod" blockIdentity=blocks.item

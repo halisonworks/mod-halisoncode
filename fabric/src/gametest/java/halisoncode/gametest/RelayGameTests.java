@@ -361,6 +361,44 @@ public class RelayGameTests {
         });
     }
 
+    // Issue #512: blocks.repeater, comparator and lever make codes with a state; the robot's fill and the calls without
+    // a robot place them in that state. A wall lever is clicked onto the block it hangs on.
+    @GameTest(maxTicks = 100)
+    public void redstoneValuesArePlacedInTheirState(GameTestHelper helper) {
+        Browser b = browser(helper);
+        b.player().setGameMode(GameType.CREATIVE);
+        BlockPos repeater = START.east(2), lever = START.east(2).south(2), comparator = START.east(4);
+        helper.setBlock(repeater.below(), Blocks.STONE);
+        helper.setBlock(lever.north(), Blocks.STONE);
+        helper.setBlock(comparator.below(), Blocks.STONE);
+        long run = b.start();
+        // east (1) with delay 2; on a side facing south (3); north (0) in subtract mode (4)
+        int repeaterCode = 93 | (1 | 1 << 2) << 16, leverCode = 69 | 3 << 16, comparatorCode = 149 | 4 << 16;
+        b.send(cmd(1, run, "blocks.fill", "[" + repeaterCode + "," + box(helper, repeater, repeater) + ",0]"));
+        b.send(cmd(2, run, "blocks.fill", "[" + leverCode + "," + box(helper, lever, lever) + ",0]"));
+        Browser w = worldPlayer(helper, GameType.CREATIVE, true);
+        w.send(cmd(1, w.start(), "blocks.replace", "[" + comparatorCode + ",0," + box(helper, comparator, comparator) + "]"));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(b.find("result", 2) != null && w.find("result", 1) != null, "all placed");
+            var r = helper.getBlockState(repeater);
+            helper.assertValueEqual(r.getBlock(), Blocks.REPEATER, "a repeater");
+            helper.assertValueEqual(r.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING), Direction.WEST, "facing its input, so the signal goes east");
+            helper.assertValueEqual(r.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.DELAY), 2, "delay");
+            var l = helper.getBlockState(lever);
+            helper.assertValueEqual(l.getBlock(), Blocks.LEVER, "a lever");
+            helper.assertValueEqual(l.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.ATTACH_FACE),
+                    net.minecraft.world.level.block.state.properties.AttachFace.WALL, "on the wall");
+            helper.assertValueEqual(l.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING), Direction.SOUTH, "facing south");
+            var c = helper.getBlockState(comparator);
+            helper.assertValueEqual(c.getBlock(), Blocks.COMPARATOR, "a comparator");
+            helper.assertValueEqual(c.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING), Direction.SOUTH, "facing its input");
+            helper.assertValueEqual(c.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.MODE_COMPARATOR),
+                    net.minecraft.world.level.block.state.properties.ComparatorMode.SUBTRACT, "subtract");
+            b.leave();
+            w.leave();
+        });
+    }
+
     @GameTest
     public void badMessagesGetErrorsAndKeepThePlayer(GameTestHelper helper) {
         Browser b = browser(helper);

@@ -225,7 +225,7 @@ public final class ServerRelay {
             net.minecraft.server.level.ServerLevel level = halisoncode.McCompat.level(player);
             BlockPos pos = new BlockPos(c.b(), c.c(), c.d());
             if (!level.isLoaded(pos)) throw new RobotException(Result.Code.UNLOADED, "x=" + c.b() + " z=" + c.d() + " is in an unloaded chunk");
-            value = BlockIds.fromModern(BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).toString()) == c.a();
+            value = BlockIds.fromModern(BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).toString()) == BlockIds.withoutState(c.a());
         }
         reply(player.getGameProfile().name(), cmd, Result.ok(value), out);
         return true;

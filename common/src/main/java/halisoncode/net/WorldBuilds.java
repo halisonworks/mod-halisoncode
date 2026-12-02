@@ -7,6 +7,7 @@ import halisoncode.McCompat;
 import halisoncode.Permission;
 import halisoncode.platform.Platform;
 import halisoncode.robot.BlockIds;
+import halisoncode.robot.BlockStates;
 import halisoncode.robot.Result;
 import halisoncode.robot.RobotCommand;
 import halisoncode.robot.RobotException;
@@ -23,9 +24,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -41,8 +40,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * The world calls of issue #512 (blocks.replace, clone, cloneFiltered and print): they change blocks with no robot,
@@ -208,7 +205,8 @@ public final class WorldBuilds {
         near(anchor, box);
         switch (c.op()) {
             case REPLACE -> {
-                BlockState to = state(c.g());
+                BlockState to = BlockStates.of(c.g());
+                boolean exact = BlockIds.hasState(c.g());
                 Iterator<BlockPos> scan = BlockPos.betweenClosed(box[0], box[1], box[2], box[3], box[4], box[5]).iterator();
                 ServerLevel level = b.level;
                 b.edits = new Iterator<>() {
@@ -219,15 +217,15 @@ public final class WorldBuilds {
                     public Edit next() {
                         BlockPos pos = scan.next().immutable();
                         // Not loaded: the edit stops the build with UNLOADED.
-                        if (!level.isLoaded(pos)) return new Edit(pos, to, false);
-                        return code(level.getBlockState(pos)) == c.h() ? new Edit(pos, to, false) : new Edit(pos, null, false);
+                        if (!level.isLoaded(pos)) return new Edit(pos, to, exact);
+                        return code(level.getBlockState(pos)) == BlockIds.withoutState(c.h()) ? new Edit(pos, to, exact) : new Edit(pos, null, false);
                     }
                 };
             }
             case PRINT -> {
-                BlockState block = state(c.g());
+                BlockState block = BlockStates.of(c.g());
                 List<Edit> edits = new ArrayList<>();
-                for (int[] p : WorldShapes.print(c)) edits.add(new Edit(new BlockPos(p[0], p[1], p[2]), block, false));
+                for (int[] p : WorldShapes.print(c)) edits.add(new Edit(new BlockPos(p[0], p[1], p[2]), block, BlockIds.hasState(c.g())));
                 b.edits = edits.iterator();
             }
             default -> {
@@ -238,7 +236,7 @@ public final class WorldBuilds {
                 for (BlockPos from : BlockPos.betweenClosed(box[0], box[1], box[2], box[3], box[4], box[5])) {
                     if (!b.level.isLoaded(from)) throw new RobotException(Result.Code.UNLOADED, at(from) + " is in an unloaded chunk");
                     BlockState state = b.level.getBlockState(from);
-                    if (c.g() != RobotCommand.ANY_BLOCK && code(state) != c.g()) continue;
+                    if (c.g() != RobotCommand.ANY_BLOCK && code(state) != BlockIds.withoutState(c.g())) continue;
                     if (state.isAir() && c.h() == RobotCommand.CLONE_MASKED) continue;
                     BlockPos dest = new BlockPos(to[0] + from.getX() - box[0], to[1] + from.getY() - box[1], to[2] + from.getZ() - box[2]);
                     edits.add(new Edit(dest, state, true));
@@ -265,10 +263,6 @@ public final class WorldBuilds {
 
     private static int code(BlockState state) {
         return BlockIds.fromModern(BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString());
-    }
-
-    private static BlockState state(int code) {
-        return code == 0 ? Blocks.AIR.defaultBlockState() : McCompat.block(Identifier.parse(BlockIds.toModern(code))).defaultBlockState();
     }
 
     /**
@@ -300,11 +294,12 @@ public final class WorldBuilds {
         if (!(target.getBlock().asItem() instanceof BlockItem)) return false;
         ItemStack stack = new ItemStack(target.getBlock().asItem());
         fake.setItemInHand(InteractionHand.MAIN_HAND, stack);
-        fake.gameMode.useItemOn(fake, level, stack, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+        fake.gameMode.useItemOn(fake, level, stack, InteractionHand.MAIN_HAND, BlockStates.click(target, pos));
         fake.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         BlockState placed = level.getBlockState(pos);
         if (placed.getBlock() != target.getBlock()) return false;
-        // Clone keeps the source's facing and other properties; the placing above already passed the protection checks.
+        // Clone, and a lever, repeater or comparator code, keep their exact state; the placing above already passed the
+        // protection checks.
         if (edit.exact() && placed != target) level.setBlock(pos, target, Block.UPDATE_ALL);
         return true;
     }

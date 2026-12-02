@@ -37,6 +37,22 @@ class BlockIdsTest {
         assertEquals("no Java block for id 5 with data 9", BlockIds.unknown(5 | 9 << 16));
     }
 
+    // Issue #512: a lever, repeater or comparator code keeps its block whatever its state; other data values do not.
+    @Test
+    void stateVariantsAreTheirBlock() {
+        int repeater = BlockIds.REPEATER | (1 | 1 << 2) << 16;
+        assertEquals("minecraft:repeater", BlockIds.toModern(repeater));
+        assertEquals("minecraft:repeater", ItemIds.toModern(repeater));
+        assertEquals(BlockIds.REPEATER, BlockIds.withoutState(repeater));
+        assertEquals(true, BlockIds.hasState(repeater));
+        assertEquals(true, BlockIds.hasState(BlockIds.LEVER | 7 << 16));
+        assertEquals(false, BlockIds.hasState(BlockIds.LEVER | 8 << 16));
+        assertNull(BlockIds.toModern(BlockIds.COMPARATOR | 8 << 16));
+        assertEquals(false, BlockIds.hasState(BlockIds.byName("GRANITE")));
+        assertEquals(BlockIds.byName("GRANITE"), BlockIds.withoutState(BlockIds.byName("GRANITE")));
+        assertEquals(BlockIds.REPEATER, BlockIds.fromModern("minecraft:repeater"));
+    }
+
     @Test
     void unknownBlocksFallBack() {
         assertEquals(BlockIds.UNKNOWN, BlockIds.fromModern("minecraft:sculk"));

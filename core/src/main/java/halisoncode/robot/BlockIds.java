@@ -20,6 +20,10 @@ public final class BlockIds {
     private static final Map<Integer, String> NAME_BY_CODE = new HashMap<>();
     private static final Map<Integer, String> MODERN_BY_CODE = new HashMap<>();
     private static final Map<String, Integer> CODE_BY_MODERN = new HashMap<>();
+    /** The legacy ids whose data value is a state, with the highest data value that has a meaning. */
+    private static final Map<Integer, Integer> STATE_DATA = new HashMap<>();
+    /** The legacy ids of the blocks blocks.lever, repeater and comparator make (issue #512). */
+    public static final int LEVER = 69, REPEATER = 93, COMPARATOR = 149;
 
     // shortcut: common blocks only, no items and no modern-only blocks; extend (own ids from 256 up for modern blocks) in step 3.
     static {
@@ -94,6 +98,14 @@ public final class BlockIds {
         add("QUARTZ_BLOCK", 155, 0, "quartz_block");
         add("TERRACOTTA", 172, 0, "terracotta");
         add("COAL_BLOCK", 173, 0, "coal_block");
+        // Issue #512: blocks whose data value is a block state (blocks.repeater, comparator, lever). Data 0 is the
+        // block's entry; every data value up to the maximum is the same block in another state (see BlockStates).
+        add("LEVER", 69, 0, "lever");
+        add("REPEATER", 93, 0, "repeater");
+        add("COMPARATOR", 149, 0, "comparator");
+        STATE_DATA.put(LEVER, 7);
+        STATE_DATA.put(REPEATER, 15);
+        STATE_DATA.put(COMPARATOR, 7);
     }
 
     private BlockIds() {
@@ -120,9 +132,24 @@ public final class BlockIds {
         return CODE_BY_MODERN.getOrDefault(modernId, UNKNOWN);
     }
 
-    /** Modern block id for a code, or null if the code has no entry. */
+    /** Modern block id for a code, or null if the code has no entry. A state variant has its block's id. */
     public static String toModern(int code) {
-        return MODERN_BY_CODE.get(code);
+        return MODERN_BY_CODE.get(withoutState(code));
+    }
+
+    /**
+     * The block's own code for a state variant such as a repeater facing east with delay 3 (issue #512), else the code
+     * as it is. The state itself is in the data value; see BlockStates on the server.
+     */
+    public static int withoutState(int code) {
+        if (code < 0) return code;
+        Integer max = STATE_DATA.get(code & 0xFFFF);
+        return max != null && code >>> 16 <= max ? code & 0xFFFF : code;
+    }
+
+    /** Whether the code's data value is a block state (a lever, repeater or comparator). */
+    public static boolean hasState(int code) {
+        return code >= 0 && STATE_DATA.containsKey(code & 0xFFFF) && code >>> 16 <= STATE_DATA.get(code & 0xFFFF);
     }
 
     /** Code for one of our constant names (any case), or {@link #UNKNOWN}. */

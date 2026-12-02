@@ -311,6 +311,44 @@ namespace blocks {
     export function blockWithData(block: number, data: number): number {
         return (block & 0xFFFF) | (data << 16);
     }
+
+    /**
+     * A redstone repeater that sends its signal towards a direction, as MakeCode's repeater. The delay is 1 to 4
+     * redstone ticks. Place it with place or fill, by your robot or without one.
+     * For example: place repeater towards east with delay 2 at ~1 ~0 ~0 to slow a redstone line down.
+     * @param direction where the signal goes, eg: CompassDirection.East
+     * @param delay 1 to 4, eg: 1
+     */
+    //% blockId=blocks_repeater block="repeater towards %direction|delay %delay"
+    //% delay.min=1 delay.max=4 weight=60
+    export function repeater(direction: CompassDirection, delay: number): number {
+        const d = Math.max(1, Math.min(4, Math.round(delay)));
+        return Block.Repeater | (((direction & 3) | ((d - 1) << 2)) << 16);
+    }
+
+    /**
+     * A redstone comparator that sends its signal towards a direction, as MakeCode's comparator. Compare passes the
+     * signal from behind when no side signal is stronger; subtract takes the side signal away from it.
+     * For example: place comparator towards north in subtract mode at ~0 ~0 ~1 to read how full a chest behind it is.
+     * @param direction where the signal goes, eg: CompassDirection.North
+     * @param mode compare or subtract, eg: ComparatorMode.Compare
+     */
+    //% blockId=blocks_comparator block="comparator towards %direction|mode %mode"
+    //% weight=59
+    export function comparator(direction: CompassDirection, mode: ComparatorMode): number {
+        return Block.Comparator | (((direction & 3) | (mode == ComparatorMode.Subtract ? 4 : 0)) << 16);
+    }
+
+    /**
+     * A lever on the top, side or bottom of a block, as MakeCode's lever. A lever needs the block it hangs on.
+     * For example: place lever on a side, facing south at ~0 ~1 ~1 to put a switch on the wall in front of you.
+     * @param position where the lever hangs and which way it points, eg: LeverPosition.BlockTopPointsSouthWhenOff
+     */
+    //% blockId=blocks_lever block="lever %position"
+    //% weight=58
+    export function lever(position: LeverPosition): number {
+        return Block.Lever | ((position & 7) << 16);
+    }
 }
 
 // Issue #221. MakeCode Python turns `assert x, "text"` into control.assert and `raise Error("text")` into control.fail,
