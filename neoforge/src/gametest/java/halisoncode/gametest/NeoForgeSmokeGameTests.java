@@ -119,6 +119,7 @@ public final class NeoForgeSmokeGameTests {
         TESTS.put("block_broken_for_the_program", NeoForgeSmokeGameTests::blockBrokenForTheProgram);
         TESTS.put("permission_handler_decides", NeoForgeSmokeGameTests::permissionHandlerDecides);
         TESTS.put("call_levels_follow_their_game_rules", NeoForgeSmokeGameTests::callLevelsFollowTheirGameRules);
+        TESTS.put("world_calls_build_without_a_robot", NeoForgeSmokeGameTests::worldCallsBuildWithoutARobot);
     }
 
     private NeoForgeSmokeGameTests() {
@@ -525,5 +526,57 @@ public final class NeoForgeSmokeGameTests {
         }
         for (ServerPlayer p : List.of(plain, builder, allowed)) server.getPlayerList().remove(p);
         helper.succeed();
+    }
+
+    /** The answer to a cmd: a result, or an error with its code. */
+    private static com.google.gson.JsonObject result(List<String> inbox, int id) {
+        for (String line : inbox) {
+            com.google.gson.JsonObject o = com.google.gson.JsonParser.parseString(line).getAsJsonObject();
+            String t = o.get("t").getAsString();
+            if ((t.equals("result") || t.equals("error")) && o.has("id") && o.get("id").getAsInt() == id) return o;
+        }
+        return null;
+    }
+
+    private static List<String> worldCall(GameTestHelper helper, ServerPlayer player, BlockPos from, BlockPos to) {
+        List<String> inbox = new ArrayList<>();
+        ServerRelay.handle(player, "{\"v\":2,\"t\":\"control\",\"op\":\"start\"}", inbox::add);
+        long run = RobotManager.queue(player.getUUID()).run();
+        BlockPos p = helper.absolutePos(from), q = helper.absolutePos(to);
+        // blocks.replace glass (20) for air (0) in the box
+        ServerRelay.handle(player, "{\"v\":2,\"t\":\"cmd\",\"id\":1,\"run\":" + run + ",\"op\":\"blocks.replace\",\"args\":[20,0,"
+                + p.getX() + "," + p.getY() + "," + p.getZ() + "," + q.getX() + "," + q.getY() + "," + q.getZ() + "]}", inbox::add);
+        return inbox;
+    }
+
+    /**
+     * Issue #366 (docs/robot-free-building.md, decisions 1 and 2): a world call builds without a robot on NeoForge too,
+     * through the player's FakePlayer, so a claim mod's RightClickBlock sees the player's UUID and can refuse one block;
+     * an adventure player is refused. The other matrix rows are in the Fabric RelayGameTests: the checks are shared code.
+     */
+    private static void worldCallsBuildWithoutARobot(GameTestHelper helper) {
+        ServerPlayer creative = helper.makeMockServerPlayerInLevel(), adventure = helper.makeMockServerPlayerInLevel();
+        creative.setGameMode(GameType.CREATIVE);
+        adventure.setGameMode(GameType.ADVENTURE);
+        for (ServerPlayer p : List.of(creative, adventure)) {
+            p.snapTo(Vec3.atBottomCenterOf(helper.absolutePos(START)));
+            p.addTag(halisoncode.BuildArea.BUILDER_TAG);
+        }
+        BlockPos open = START.east(2), claimed = START.east(3), refused = START.east(2).south(2);
+        CLAIMED.add(helper.absolutePos(claimed));
+        List<String> built = worldCall(helper, creative, open, claimed);
+        List<String> notBuilt = worldCall(helper, adventure, refused, refused);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(result(built, 1) != null && result(notBuilt, 1) != null, "both answered: " + built + " " + notBuilt);
+            CLAIMED.remove(helper.absolutePos(claimed));
+            helper.assertValueEqual(result(built, 1).get("value").getAsInt(), 1, "only the unclaimed block changed");
+            helper.assertBlockPresent(Blocks.GLASS, open);
+            helper.assertBlockPresent(Blocks.AIR, claimed);
+            helper.assertTrue(CLICKERS.contains(creative.getUUID()), "the claim mod saw the player's UUID");
+            helper.assertTrue(RobotManager.robot(creative.getUUID()) == null, "no robot was needed");
+            helper.assertTrue(result(notBuilt, 1).toString().contains("NO_PERMISSION"), "adventure refused: " + notBuilt);
+            helper.assertBlockPresent(Blocks.AIR, refused);
+            for (ServerPlayer p : List.of(creative, adventure)) helper.getLevel().getServer().getPlayerList().remove(p);
+        });
     }
 }

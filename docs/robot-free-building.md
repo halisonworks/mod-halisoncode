@@ -137,3 +137,7 @@ the `player queue` route to the capability contract and the test matrix above to
   adventure, the level, range, volume, a Deny block and a level taken away during a call.
   `twoPlayersBuildingShareTheBudget`, `worldBuildStopsWhenThePlayerLeaves` and `worldCallsKeepToSpawnProtection`
   (#391) cover two players at once, a disconnect during a build and spawn protection.
+- On NeoForge, `world_calls_build_without_a_robot` (#366) builds in creative without a robot, has one block refused
+  by a claim mod that sees the player's UUID, and refuses an adventure player. The other rows run the same shared code.
+- An unloaded chunk cannot be reached at the start of a call, since the box must be within 32 blocks of the player;
+  `WorldBuilds` stops a build with `UNLOADED` if a chunk unloads during it. No GameTest unloads a chunk mid-build.

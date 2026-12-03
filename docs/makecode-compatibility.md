@@ -29,6 +29,15 @@ MakeCode for Minecraft's own source is not public, so a difference is only liste
 Microsoft example or our own test shows it. Nothing here was compared with Minecraft Education in game; a row says
 "Implemented" when our call takes MakeCode's name and arguments and does what the reference describes on Java Edition.
 
+## Licence
+
+MakeCode for Minecraft's source is not public, so nothing in Halison Code is copied from it. Names, arguments and
+enum values follow the public reference pages, which a program needs to paste in unchanged. Our declarations, help
+texts and Norwegian strings are written from scratch. The block and item id numbers come from public data, never
+Microsoft's enum list (#29), and the one complete set of MakeCode typings found is GPL-3.0 and was only read, not
+used (licence warning in [architecture.md](architecture.md), section 4). Microsoft's MIT example projects may be used
+as test programs (#31).
+
 ## Status values
 
 - **Implemented**: same name and arguments; a pasted program runs.
