@@ -121,6 +121,9 @@ Prosjektet åpnes i JavaScript. Halison Code kjenner ennå ikke alle kallene i M
 viser dem den ikke kjenner, de er understreket med rødt, og hver linje med et slikt kall får en kommentar over seg.
 Bytt dem ut med kall som Halison Code kjenner. Da viser Blokker programmet som blokker, og det kan kjøres.
 
+[makecode-compatibility.md](../makecode-compatibility.md) (på engelsk) viser alle kallene i MakeCode for Minecraft,
+om Halison Code har dem, og hva som virker annerledes.
+
 ## Vent og gjenta
 
 "pause (ms)" i kategorien Løkker venter før neste kommando: 1000 ms er ett sekund. "gjenta for alltid" kjører koden
