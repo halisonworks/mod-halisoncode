@@ -119,6 +119,9 @@ The project opens in JavaScript. Halison Code does not know every MakeCode for M
 the ones it does not know, they are underlined in red, and each line that has one gets a comment above it. Change
 those calls to Halison Code calls; then Blocks shows the program as blocks, and it can run.
 
+[makecode-compatibility.md](../makecode-compatibility.md) lists every MakeCode for Minecraft call, whether Halison Code
+has it, and what works differently.
+
 ## Wait and repeat
 
 "pause (ms)" in the Loops category waits before the next command: 1000 ms is one second. "forever" runs the code
