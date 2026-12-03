@@ -109,7 +109,7 @@ All agent calls act through a spawned robot, and its FakePlayer carries the owne
 | `agent.turn(direction)` | Implemented | | `RobotGameTests` | closed |
 | `agent.detect(kind, direction)` | Implemented | | GameTest `detectBlockAndRedstone` | closed |
 | `agent.inspect(kind, direction)` | Implemented | | `RobotGameTests` | closed |
-| `agent.setAssist(assist, on)` | Partial | `PLACE_ON_MOVE` only; the other two values are refused with `BAD_ARGS`. | `RobotCommand.java` (`agent.setAssist`); `RobotGameTests` | none |
+| `agent.setAssist(assist, on)` | Partial | `PLACE_ON_MOVE` only; the other two values are refused with `BAD_ARGS`. | `RobotCommand.java` (`agent.setAssist`); `RobotGameTests` | #536 |
 | `agent.teleportToPlayer()` | Implemented | Same dimension only. | GameTest `teleportToPlayer` | closed #23 |
 | `agent.teleport(pos, direction)` | Implemented | A free, loaded block in the robot's dimension, inside the world border. | `RobotGameTests` | closed #23 |
 | `agent.getPosition()` | Implemented | | `RobotGameTests` | closed |
@@ -123,8 +123,8 @@ All agent calls act through a spawned robot, and its FakePlayer carries the owne
 | `agent.transfer(n, from, to)` | Implemented | | `RobotGameTests` | closed |
 | `agent.drop(direction, slot, n)` | Implemented | | `RobotGameTests` | closed |
 | `agent.dropAll(direction)` | Implemented | No GameTest yet; protocol tests only. | `ProtocolTest` | closed |
-| `agent.till(direction)` | Missing | | | #509 (also #104) |
-| `agent.attack(direction)` | Missing | | | #509 (also #103) |
+| `agent.till(direction)` | Missing | | | #509 |
+| `agent.attack(direction)` | Missing | | | #509 |
 | `agent.collect(item)` | Missing | | | #509 |
 | `agent.getItemDetail(slot)` | Missing | | | #509 |
 
@@ -140,7 +140,7 @@ Halison Code's builder uses the robot today, with its range and inventory.
 | `builder.teleportTo(pos)`, `move`, `turn`, `face`, `mark`, `position` | Implemented | | `blocks.mjs` | closed #90 |
 | `builder.place(block)`, `builder.line(block)` | Implemented | Through the robot. | `blocks.mjs`; `RobotGameTests` (`shapes.line`) | closed #90 |
 | `builder.fill(block)` | Partial | Takes a `FillOperation` as second argument; through the robot. | `blocks.mjs` | closed #90 |
-| `builder.setOrigin`, `teleportToOrigin`, `tracePath`, `raiseWall`, `copy`, `paste`, `pushState`, `popState`, `shift` | Missing | | | #511 (copy and paste also #92) |
+| `builder.setOrigin`, `teleportToOrigin`, `tracePath`, `raiseWall`, `copy`, `paste`, `pushState`, `popState`, `shift` | Missing | | | #511 |
 
 ## gameplay
 
@@ -149,7 +149,7 @@ Halison Code's builder uses the robot today, with its range and inventory.
 | `gameplay.timeQuery`, `time` | Missing | Halison Code's own `gameplay.timeOfDay()` reads the time of day. | GameTest `timeOfDayAndRainAreRead` | #514 |
 | `gameplay.timeSet`, `timeAdd`, `setWeather`, `toggleDownfall`, `setGameRule`, `setGameMode` | Missing | Will be on the `game` level, ops only by default. | | #514 |
 | `gameplay.xp(n, selector)` | Missing | As giving items. | | #514 |
-| `gameplay.title(selector, title, subtitle)` | Missing | | | #514; own screen only in #393 |
+| `gameplay.title(selector, title, subtitle)` | Missing | | | #514 |
 
 Halison Code extras: `gameplay.timeOfDay()`, `gameplay.isRaining()`, `gameplay.onDayStart(handler)` (closed #87, #89).
 
@@ -162,8 +162,8 @@ Halison Code extras: `gameplay.timeOfDay()`, `gameplay.isRaining()`, `gameplay.o
 | `randpos(from, to)` | Implemented | No test yet. | `ns.ts` | closed |
 | `positions.groundPosition(pos)` | Implemented | Answered by the server. | `RelayGameTests` | closed |
 | `position.getValue(axis)`, `toWorld()`, `toString()`, `equals(other)`, `add(other)` | Implemented | Methods on `Position`. `toWorld` asks the server. | `sims.d.ts`; `RelayGameTests` (`positions.toWorld`) | closed |
-| `positions.add(a, b)` | Missing | The method `a.add(b)` exists; the namespace function does not. | | none |
-| `positions.equals(a, b)` | Partial | The block "%position = %other" exists as the method `a.equals(b)`; the namespace function does not. | `sims.d.ts` | none |
+| `positions.add(a, b)` | Missing | The method `a.add(b)` exists; the namespace function does not. | | #536 |
+| `positions.equals(a, b)` | Partial | The block "%position = %other" exists as the method `a.equals(b)`; the namespace function does not. | `sims.d.ts` | #536 |
 
 ## shapes
 
@@ -194,16 +194,16 @@ Player value: what a lesson gains. Risk: what the call could break if built with
 | #514 | time, weather, game rules, game mode, `xp`, `title` | Lessons that set the scene. | Changes the world for everyone: `game` level, ops only by default. | P2 | 0.7.0 |
 | #515 | the `mobs` namespace | Animal and effect lessons. | Spawning, selectors and other players: `entities` level, caps per player. | P2 | 0.7.0 |
 | #516 | `player.execute`, `mobs.execute`, `mobs.executeDetect` | Old lessons that use commands. | Bypasses every other limit: `commands` level, off by default, or not at all. | P3 | 0.7.0 |
-| none | `agent.setAssist` values 1 and 2; `positions.add`, `positions.equals` as namespace functions | Fewer red lines in imported programs. | Low. | not set | not set |
+| #536 | `agent.setAssist` values 1 and 2; `positions.add`, `positions.equals` as namespace functions | Fewer red lines in imported programs. | `DESTROY_OBSTACLES` breaks blocks: through the FakePlayer. | P3 | 0.4.0 |
 
-## For the maintainer
+## Duplicates reconciled
 
-These overlap and want one owner each:
+On 2026-12-03 the maintainer closed four older issues as duplicates; their scope is in a comment on the issue that
+took them over:
 
-- `agent.till`: #104 and #509.
-- `agent.attack`: #103 (deferred) and #509 (0.4.0). The milestones disagree.
-- `builder.copy` and `paste`: #92 and #511.
-- `gameplay.title`: #393 (own screen) and #514 (any selector).
+- #104 (till) and #103 (attack) into #509.
+- #92 (copy and paste) into #511.
+- #393 (feedback on the player's own screen) into #514: a title on the own screen stays on the everybody level, a
+  title to others is on the game level.
 
-The last row of "Gaps by issue" has no issue yet. A small follow-up could add the two namespace functions and decide
-whether `PLACE_FROM_ANY_SLOT` and `DESTROY_OBSTACLES` are worth building.
+The gaps that had no issue are #536.
