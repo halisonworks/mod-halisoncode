@@ -118,6 +118,7 @@ public final class NeoForgeSmokeGameTests {
         TESTS.put("chat_line_for_the_program", NeoForgeSmokeGameTests::chatLineForTheProgram);
         TESTS.put("block_broken_for_the_program", NeoForgeSmokeGameTests::blockBrokenForTheProgram);
         TESTS.put("permission_handler_decides", NeoForgeSmokeGameTests::permissionHandlerDecides);
+        TESTS.put("call_levels_follow_their_game_rules", NeoForgeSmokeGameTests::callLevelsFollowTheirGameRules);
     }
 
     private NeoForgeSmokeGameTests() {
@@ -480,6 +481,49 @@ public final class NeoForgeSmokeGameTests {
         }
         helper.assertTrue(Permission.ROBOT.allows(player), "robot by default again");
         helper.getLevel().getServer().getPlayerList().remove(player);
+        helper.succeed();
+    }
+
+    /**
+     * Issue #507: every level at every game rule value, for a player and a builder, and for a player a permission
+     * handler allows (here a proxy that turns the default answer around for that player). Off refuses even then.
+     * Operators are in the Fabric test callLevelsFollowTheirGameRules: the op check is shared code.
+     */
+    private static void callLevelsFollowTheirGameRules(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        ServerPlayer plain = helper.makeMockServerPlayerInLevel(), builder = helper.makeMockServerPlayerInLevel(), allowed = helper.makeMockServerPlayerInLevel();
+        builder.addTag(halisoncode.BuildArea.BUILDER_TAG);
+        Map<Permission, String> rules = Map.of(Permission.WORLD, "world_calls", Permission.ENTITIES, "entity_calls",
+                Permission.GAME, "game_calls", Permission.COMMANDS, "command_calls");
+        Map<Permission, halisoncode.CallRule> defaults = Map.of(Permission.WORLD, halisoncode.CallRule.builders, Permission.ENTITIES,
+                halisoncode.CallRule.ops, Permission.GAME, halisoncode.CallRule.ops, Permission.COMMANDS, halisoncode.CallRule.off);
+        try {
+            Field field = PermissionAPI.class.getDeclaredField("activeHandler");
+            field.setAccessible(true);
+            IPermissionHandler before = (IPermissionHandler) field.get(null);
+            field.set(null, Proxy.newProxyInstance(IPermissionHandler.class.getClassLoader(), new Class<?>[] {IPermissionHandler.class}, (proxy, method, args) -> {
+                Object value = method.invoke(before, args);
+                return method.getName().equals("getPermission") && args[0] == allowed && value instanceof Boolean ? (Object) true : value;
+            }));
+            try {
+                helper.assertTrue(Permission.PLAYER.allows(plain), "the player level is for everybody");
+                for (Permission level : rules.keySet()) {
+                    for (halisoncode.CallRule value : halisoncode.CallRule.values()) {
+                        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "gamerule halisoncode:" + rules.get(level) + " " + value);
+                        String what = level.path() + " at " + value;
+                        helper.assertValueEqual(level.allows(plain), value == halisoncode.CallRule.everybody, what + ", a player");
+                        helper.assertValueEqual(level.allows(builder), value == halisoncode.CallRule.everybody || value == halisoncode.CallRule.builders, what + ", a builder");
+                        helper.assertValueEqual(level.allows(allowed), value != halisoncode.CallRule.off, what + ", a player the permission handler allows");
+                    }
+                    server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "gamerule halisoncode:" + rules.get(level) + " " + defaults.get(level));
+                }
+            } finally {
+                field.set(null, before);
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+        for (ServerPlayer p : List.of(plain, builder, allowed)) server.getPlayerList().remove(p);
         helper.succeed();
     }
 }
