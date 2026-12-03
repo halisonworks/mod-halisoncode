@@ -361,6 +361,76 @@ public class RelayGameTests {
         });
     }
 
+    // Issue #391, test matrix: two players building at once both finish, and together they never change more than
+    // buildBlocksPerTick blocks in a tick. Each box is above the structure and larger than one tick's budget.
+    @GameTest(maxTicks = 200)
+    public void twoPlayersBuildingShareTheBudget(GameTestHelper helper) {
+        Browser one = worldPlayer(helper, GameType.CREATIVE, true), two = worldPlayer(helper, GameType.CREATIVE, true);
+        BlockPos a = new BlockPos(0, 10, 0), b = new BlockPos(7, 14, 7), c = new BlockPos(0, 15, 0), d = new BlockPos(7, 19, 7);
+        one.send(cmd(1, one.start(), "blocks.replace", "[20,0," + box(helper, a, b) + "]"));
+        two.send(cmd(1, two.start(), "blocks.replace", "[20,0," + box(helper, c, d) + "]"));
+        int[] last = {0};
+        helper.onEachTick(() -> {
+            int now = count(helper, a, b, Blocks.GLASS) + count(helper, c, d, Blocks.GLASS);
+            helper.assertTrue(now - last[0] <= HalisonCode.limits().buildBlocksPerTick(), "at most the budget in a tick: " + (now - last[0]));
+            last[0] = now;
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(one.find("result", 1) != null && two.find("result", 1) != null, "both answered");
+            helper.assertValueEqual(one.find("result", 1).get("value").getAsInt(), 320, "the first box");
+            helper.assertValueEqual(two.find("result", 1).get("value").getAsInt(), 320, "the second box");
+            one.leave();
+            two.leave();
+        });
+    }
+
+    // Issue #391, test matrix: a player who leaves during a build stops it; nothing more changes after that tick.
+    @GameTest(maxTicks = 100)
+    public void worldBuildStopsWhenThePlayerLeaves(GameTestHelper helper) {
+        Browser b = worldPlayer(helper, GameType.CREATIVE, true);
+        BlockPos from = new BlockPos(0, 10, 0), to = new BlockPos(7, 19, 7);
+        b.send(cmd(1, b.start(), "blocks.replace", "[20,0," + box(helper, from, to) + "]"));
+        int[] left = {-1};
+        helper.onEachTick(() -> {
+            if (left[0] < 0 && count(helper, from, to, Blocks.GLASS) > 0) {
+                b.leave();
+                left[0] = count(helper, from, to, Blocks.GLASS);
+            }
+        });
+        helper.runAfterDelay(30, () -> {
+            helper.assertTrue(left[0] > 0 && left[0] < 640, "the build had started and not finished: " + left[0]);
+            helper.assertValueEqual(count(helper, from, to, Blocks.GLASS), left[0], "nothing built after the player left");
+            helper.assertTrue(b.find("result", 1) == null, "no result for a build that stopped");
+            helper.succeed();
+        });
+    }
+
+    // Issue #391, test matrix: spawn protection refuses a player without op, as for the robot (SpawnProtectionMixin).
+    @GameTest(maxTicks = 100)
+    public void worldCallsKeepToSpawnProtection(GameTestHelper helper) {
+        Browser b = worldPlayer(helper, GameType.CREATIVE, true);
+        BlockPos open = new BlockPos(3, 1, 3), spawn = new BlockPos(4, 1, 3);
+        helper.setBlock(open, Blocks.STONE);
+        helper.setBlock(spawn, Blocks.STONE);
+        RobotGameTests.SPAWN_PROTECTED.add(helper.absolutePos(spawn));
+        b.send(cmd(1, b.start(), "blocks.replace", "[20,1," + box(helper, open, spawn) + "]"));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(b.find("result", 1) != null, "the replace answered");
+            helper.assertValueEqual(b.find("result", 1).get("value").getAsInt(), 1, "only the open block changed");
+            helper.assertTrue(b.find("result", 1).get("message").getAsString().startsWith("1 blocks were not changed"), "the protected one counted");
+            helper.assertBlockPresent(Blocks.GLASS, open);
+            helper.assertBlockPresent(Blocks.STONE, spawn);
+            RobotGameTests.SPAWN_PROTECTED.remove(helper.absolutePos(spawn));
+            b.leave();
+        });
+    }
+
+    private static int count(GameTestHelper helper, BlockPos from, BlockPos to, net.minecraft.world.level.block.Block block) {
+        int n = 0;
+        for (BlockPos p : BlockPos.betweenClosed(from, to)) if (helper.getBlockState(p).is(block)) n++;
+        return n;
+    }
+
     // Issue #512: blocks.repeater, comparator and lever make codes with a state; the robot's fill and the calls without
     // a robot place them in that state. A wall lever is clicked onto the block it hangs on.
     @GameTest(maxTicks = 100)
