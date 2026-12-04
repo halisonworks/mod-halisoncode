@@ -1463,7 +1463,7 @@ public final class RobotManager {
             }
             case INSPECT -> {
                 RobotEffects.send(robot, RobotEffects.INSPECT, target);
-                int code = BlockIds.fromModern(BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString());
+                int code = BlockStates.code(state);
                 yield Result.ok(command.b() == RobotCommand.KIND_BLOCK ? code : BlockIds.data(code));
             }
             case STORE_ITEMS, TAKE_ITEMS, TAKE_ITEM, CONTAINER_COUNT, CONTAINER_SIZE, SORT_CONTAINER ->

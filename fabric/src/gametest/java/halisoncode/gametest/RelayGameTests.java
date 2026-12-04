@@ -9,6 +9,7 @@ import halisoncode.Report;
 import halisoncode.log.Log;
 import halisoncode.net.Protocol;
 import halisoncode.net.ServerRelay;
+import halisoncode.robot.BlockIds;
 import halisoncode.robot.RobotCamera;
 import halisoncode.robot.RobotManager;
 import com.google.gson.JsonObject;
@@ -223,7 +224,7 @@ public class RelayGameTests {
         b.send(cmd(4, run, "blocks.testForBlock", "[0," + stone.getX() + "," + (stone.getY() + 1) + "," + stone.getZ() + "]"));
         b.send(cmd(5, run, "blocks.blockByName", "[\"minecraft:glass\"]"));
         b.send(cmd(6, run, "blocks.blockByName", "[\"OakPlanks\"]"));
-        b.send(cmd(7, run, "blocks.blockByName", "[\"sculk\"]"));
+        b.send(cmd(7, run, "blocks.blockByName", "[\"nether_portal\"]"));
         b.send(cmd(8, run, "blocks.testForBlock", "[" + (5 | 9 << 16) + "," + stone.getX() + "," + stone.getY() + "," + stone.getZ() + "]"));
         helper.assertValueEqual(b.find("result", 1).get("value").getAsBoolean(), true, "stone is stone");
         helper.assertValueEqual(b.find("result", 2).get("value").getAsBoolean(), false, "stone is not glass");
@@ -451,6 +452,39 @@ public class RelayGameTests {
             helper.assertValueEqual(events(b).stream().map(JsonObject::toString).toList(),
                     List.of("{\"v\":2,\"t\":\"event\",\"name\":\"blockBroken\",\"args\":[41]}"), "the break is an event");
             helper.assertTrue(RobotManager.robot(b.player().getUUID()) == null, "no robot was needed");
+            b.leave();
+        });
+    }
+
+    // Issue #29: a modern block builds without a robot, tests true and is a break event by its code; a wall torch is a torch.
+    @GameTest(maxTicks = 200)
+    public void modernBlocksWorkByTheirCode(GameTestHelper helper) {
+        Browser b = worldPlayer(helper, GameType.CREATIVE, true);
+        int cherry = BlockIds.byName("CHERRY_PLANKS");
+        BlockPos spot = START.south(3), torch = START.east(2);
+        helper.setBlock(torch.east(), Blocks.STONE);
+        helper.setBlock(torch, Blocks.WALL_TORCH.defaultBlockState().setValue(net.minecraft.world.level.block.WallTorchBlock.FACING, Direction.WEST));
+        BlockPos at = helper.absolutePos(spot), lit = helper.absolutePos(torch);
+        long run = b.start();
+        subscribe(b, run, ",\"broken\":[" + cherry + "]");
+        b.send(cmd(1, run, "blocks.replace", "[" + cherry + ",0," + box(helper, spot, spot) + "]"));
+        b.send(cmd(3, run, "blocks.testForBlock", "[50," + lit.getX() + "," + lit.getY() + "," + lit.getZ() + "]"));
+        boolean[] tested = {false};
+        helper.succeedWhen(() -> {
+            helper.assertTrue(b.find("result", 1) != null && b.find("result", 1).get("value").getAsInt() == 1, "cherry planks placed");
+            // The build answers when its last block is done; test for the block after that.
+            if (!tested[0]) {
+                tested[0] = true;
+                b.send(cmd(2, run, "blocks.testForBlock", "[" + cherry + "," + at.getX() + "," + at.getY() + "," + at.getZ() + "]"));
+            }
+            helper.assertTrue(b.find("result", 2) != null && b.find("result", 2).get("value").getAsBoolean(), "test for cherry planks");
+            helper.assertTrue(b.find("result", 3) != null && b.find("result", 3).get("value").getAsBoolean(), "a wall torch is a torch");
+            if (events(b).isEmpty()) {
+                helper.assertBlockPresent(Blocks.CHERRY_PLANKS, spot);
+                b.player().gameMode.destroyBlock(at);
+            }
+            helper.assertValueEqual(events(b).stream().map(JsonObject::toString).toList(),
+                    List.of("{\"v\":2,\"t\":\"event\",\"name\":\"blockBroken\",\"args\":[" + cherry + "]}"), "the break is an event");
             b.leave();
         });
     }

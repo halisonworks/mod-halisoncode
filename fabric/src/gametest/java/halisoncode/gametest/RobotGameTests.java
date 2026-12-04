@@ -933,7 +933,7 @@ public class RobotGameTests {
     @GameTest(maxTicks = 100)
     public void inspectReturnsEncodedIds(GameTestHelper helper) {
         helper.setBlock(START.south(), Blocks.STONE);
-        helper.setBlock(START.north(), Blocks.SCULK);
+        helper.setBlock(START.north(), Blocks.POTTED_POPPY);
         helper.setBlock(START.above(), Blocks.GRANITE);
         UUID owner = spawn(helper);
         List<Result> stone = send(helper, owner, "agent.inspect", RobotCommand.KIND_BLOCK, RobotCommand.FORWARD);
@@ -942,7 +942,7 @@ public class RobotGameTests {
         List<Result> data = send(helper, owner, "agent.inspect", RobotCommand.KIND_DATA, RobotCommand.UP);
         helper.succeedWhen(() -> {
             helper.assertValueEqual(stone, List.of(Result.ok(1)), "stone");
-            helper.assertValueEqual(unknown, List.of(Result.ok(BlockIds.UNKNOWN)), "sculk");
+            helper.assertValueEqual(unknown, List.of(Result.ok(BlockIds.UNKNOWN)), "potted poppy");
             helper.assertValueEqual(granite, List.of(Result.ok(1 | 1 << 16)), "granite");
             helper.assertValueEqual(data, List.of(Result.ok(1)), "granite data");
         });
@@ -1083,10 +1083,37 @@ public class RobotGameTests {
         });
     }
 
+    // Issue #29: a modern block has its item's code and no data value; cave air is air.
+    @GameTest(maxTicks = 100)
+    public void inspectKnowsModernBlocks(GameTestHelper helper) {
+        helper.setBlock(START.south(), Blocks.SCULK);
+        helper.setBlock(START.above(), Blocks.CAVE_AIR);
+        UUID owner = spawn(helper);
+        List<Result> sculk = send(helper, owner, "agent.inspect", RobotCommand.KIND_BLOCK, RobotCommand.FORWARD);
+        List<Result> data = send(helper, owner, "agent.inspect", RobotCommand.KIND_DATA, RobotCommand.FORWARD);
+        List<Result> air = send(helper, owner, "agent.inspect", RobotCommand.KIND_BLOCK, RobotCommand.UP);
+        helper.succeedWhen(() -> {
+            helper.assertValueEqual(sculk, List.of(Result.ok(ItemIds.byName("sculk"))), "sculk");
+            helper.assertValueEqual(data, List.of(Result.ok(0)), "sculk data");
+            helper.assertValueEqual(air, List.of(Result.ok(0)), "cave air");
+        });
+    }
+
+    // Issue #29: the table is 26.3's. Every entry this version has is a real block, on 26.3 that is all of them, and every
+    // block of this version with an item of the same id has an entry.
     @GameTest
     public void blockTableUsesRealBlockIds(GameTestHelper helper) {
+        int present = 0;
         for (String id : BlockIds.modernIds()) {
-            helper.assertTrue(BuiltInRegistries.BLOCK.containsKey(Identifier.parse(id)), "no block " + id);
+            if (!BlockIds.inThisVersion(id)) continue;
+            present++;
+            helper.assertTrue(id.equals("minecraft:air") || McCompat.block(Identifier.parse(id)) != Blocks.AIR, "no block " + id);
+        }
+        //? if >=26.3
+        helper.assertValueEqual(present, BlockIds.modernIds().size(), "blocks in 26.3");
+        for (Identifier id : BuiltInRegistries.BLOCK.keySet()) {
+            if (!id.getNamespace().equals("minecraft") || !BuiltInRegistries.ITEM.containsKey(id)) continue;
+            helper.assertTrue(BlockIds.fromModern(McCompat.modernId(id.toString())) != BlockIds.UNKNOWN, "no entry for " + id);
         }
         helper.succeed();
     }

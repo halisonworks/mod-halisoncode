@@ -532,6 +532,8 @@ The robot builds all of this, so it must be within 32 blocks of every part. In s
 
 Replace, clone, clone only and print need no robot: you build yourself. They work in creative mode, or in survival with free items (the game rule `halisoncode:free_items`), and never use items or leave drops. Everything they change must be within 32 blocks of where you stand, at most 32768 blocks at once. The server decides who may use them with the game rule `halisoncode:world_calls` (by default operators and builders). Blocks that are protected, for example by a Deny block or spawn protection, are left as they are, and the log says how many.
 
+The block list has every block of Minecraft 26.3 that is also an item, from stone to cherry planks and copper. On an older Minecraft version, a block that version does not have yet gives an error. A block with no item of its own counts as the block it comes from, so a torch on a wall is a torch. Fire, crops and plants in pots have no number: agent inspect gives -1 for them.
+
 The Console category has "say (text)" (`console.log("text")`). It writes to the log under the simulator.
 
 ### Solve a maze

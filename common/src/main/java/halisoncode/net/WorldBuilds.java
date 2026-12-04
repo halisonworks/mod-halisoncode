@@ -24,7 +24,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -262,7 +261,7 @@ public final class WorldBuilds {
     }
 
     private static int code(BlockState state) {
-        return BlockIds.fromModern(BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString());
+        return BlockStates.code(state);
     }
 
     /**

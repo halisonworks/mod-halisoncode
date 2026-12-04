@@ -20,7 +20,7 @@ public final class ItemIds {
 
     // Every vanilla item of Minecraft 26.3 except air, in registry order (the data generator's registries report).
     // Append new items at the end: the index is the code.
-    private static final String VANILLA = """
+    static final String VANILLA = """
             stone granite polished_granite diorite polished_diorite andesite polished_andesite deepslate cobbled_deepslate
             polished_deepslate calcite tuff tuff_slab tuff_stairs tuff_wall chiseled_tuff polished_tuff polished_tuff_slab
             polished_tuff_stairs polished_tuff_wall tuff_bricks tuff_brick_slab tuff_brick_stairs tuff_brick_wall chiseled_tuff_bricks

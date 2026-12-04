@@ -3,7 +3,10 @@ package halisoncode.robot;
 import halisoncode.McCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
@@ -32,6 +35,19 @@ public final class BlockStates {
             Direction.SOUTH, Direction.EAST, Direction.SOUTH};
 
     private BlockStates() {
+    }
+
+    /**
+     * The code a program sees for a block in the world (issue #29): the block's own entry; else the block its item places,
+     * so a wall torch is a torch and a wall sign its sign; cave air is air. -1 when neither has an entry (fire, a potted
+     * flower, a crop).
+     */
+    public static int code(BlockState state) {
+        if (state.isAir()) return 0;
+        int code = BlockIds.fromModern(McCompat.modernId(BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString()));
+        if (code != BlockIds.UNKNOWN) return code;
+        Item item = state.getBlock().asItem();
+        return item == Items.AIR ? BlockIds.UNKNOWN : BlockIds.fromModern(McCompat.modernId(BuiltInRegistries.ITEM.getKey(item).toString()));
     }
 
     /** The state for a code that {@link BlockIds#toModern} knows. */

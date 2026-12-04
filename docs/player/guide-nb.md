@@ -537,6 +537,8 @@ Roboten bygger alt dette, så den må være innenfor 32 blokker fra hver del. I 
 
 Erstatt, klon, klon bare og skriv trenger ingen robot: du bygger selv. De virker i kreativ modus, eller i overlevelse med gratis gjenstander (spilleregelen `halisoncode:free_items`), og bruker aldri gjenstander eller lar noe falle. Alt de endrer, må være innenfor 32 blokker fra der du står, høyst 32768 blokker om gangen. Serveren bestemmer hvem som får bruke dem med spilleregelen `halisoncode:world_calls` (som standard operatører og byggere). Blokker som er beskyttet, for eksempel av en Deny-blokk eller spawnbeskyttelse, blir stående, og loggen sier hvor mange.
 
+Blokklisten har hver blokk i Minecraft 26.3 som også er en gjenstand, fra stein til kirsebærplanker og kobber. I en eldre Minecraft-versjon gir en blokk som den versjonen ikke har ennå, en feil. En blokk uten egen gjenstand teller som blokken den kommer fra, så en fakkel på en vegg er en fakkel. Ild, åkervekster og planter i potter har ikke noe nummer: robot undersøk gir -1 for dem.
+
 Kategorien Konsoll har "si (tekst)" (`console.log("tekst")`). Den skriver i loggen under simulatoren.
 
 ### Løs en labyrint

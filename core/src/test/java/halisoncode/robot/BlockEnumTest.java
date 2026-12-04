@@ -21,7 +21,8 @@ import org.junit.jupiter.api.Test;
 /**
  * Keeps the editor's {@code Block} enum (target/libs/core/blocks.d.ts) equal to {@link BlockIds}. The file is
  * generated here: when it differs, the test writes the new version and fails, so rerun the test and commit the file.
- * Every member also needs a Norwegian label in target/locales/nb/halisoncode/core-strings.json.
+ * Every block with a legacy number needs a Norwegian label in target/locales/nb/halisoncode/core-strings.json; a modern
+ * block (issue #29) has its item's label where there is one, else the English name, as items do.
  */
 class BlockEnumTest {
     // Gradle runs tests with the mod/ project directory as working directory.
@@ -37,10 +38,15 @@ class BlockEnumTest {
         return sb.toString();
     }
 
+    private static String itemKey(String modern) {
+        return "Item." + ItemEnumTest.member(modern) + "|block";
+    }
+
     private static List<Integer> codes() {
         List<Integer> codes = new ArrayList<>();
         for (String modern : BlockIds.modernIds()) codes.add(BlockIds.fromModern(modern));
-        codes.sort(Comparator.<Integer>comparingInt(c -> c & 0xFFFF).thenComparingInt(BlockIds::data));
+        // Legacy blocks by id and data, then the modern ones (issue #29) in registry order.
+        codes.sort(Comparator.<Integer>comparingInt(c -> c >= ItemIds.ITEM_BASE ? c : c & 0xFFFF).thenComparingInt(BlockIds::data));
         return codes;
     }
 
@@ -72,7 +78,10 @@ class BlockEnumTest {
         List<String> missing = new ArrayList<>();
         for (int code : codes()) {
             String key = "Block." + member(BlockIds.name(code)) + "|block";
-            if (!nb.has(key)) missing.add(key);
+            if (code < ItemIds.ITEM_BASE && !nb.has(key)) missing.add(key);
+            // A modern block whose item has a Norwegian label shows that label as a block too.
+            String item = itemKey(BlockIds.toModern(code));
+            if (code >= ItemIds.ITEM_BASE && nb.has(item) && !(nb.has(key) && nb.get(key).equals(nb.get(item)))) missing.add(key + " as " + item);
         }
         assertTrue(missing.isEmpty(), "missing in " + NB_STRINGS + ": " + missing);
     }
@@ -90,7 +99,8 @@ class BlockEnumTest {
         Map<String, String> blocks = new TreeMap<>();
         for (String modern : BlockIds.modernIds()) {
             String key = "Block." + member(BlockIds.name(BlockIds.fromModern(modern))) + "|block";
-            if (nb.has(key)) blocks.put(BLOCK_PREFIX + modern.substring(modern.indexOf(':') + 1).replace('_', ' '), nb.get(key).getAsString());
+            String label = nb.has(key) ? nb.get(key).getAsString() : nb.has(itemKey(modern)) ? nb.get(itemKey(modern)).getAsString() : null;
+            if (label != null) blocks.put(BLOCK_PREFIX + modern.substring(modern.indexOf(':') + 1).replace('_', ' '), label);
         }
         blocks.forEach(out::addProperty);
         String expected = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(out) + "\n";

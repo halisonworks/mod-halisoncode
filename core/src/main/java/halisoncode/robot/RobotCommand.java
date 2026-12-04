@@ -302,6 +302,7 @@ public record RobotCommand(Op op, int a, int b, int c, int d, int e, int f, int 
                 if (category ? what < 0 || what >= CATEGORIES : BlockIds.toModern(what) == null) {
                     throw new RobotException(Result.Code.BAD_ARGS, (category ? "unknown category " : "unknown block ") + what);
                 }
+                if (!category) blockInThisVersion(what);
                 int radius = integer(args.get(1), "radius");
                 if (radius < 1 || radius > MAX_FIND_RADIUS) throw new RobotException(Result.Code.OUT_OF_RANGE, "radius must be 1 to " + MAX_FIND_RADIUS);
                 return new RobotCommand(category ? Op.FIND_CATEGORY : Op.FIND_BLOCK, what, radius);
@@ -377,6 +378,7 @@ public record RobotCommand(Op op, int a, int b, int c, int d, int e, int f, int 
                 if (args.size() != 1) arity(op, args, 2);
                 int block = integer(args.get(0), "block");
                 if (BlockIds.toModern(block) == null) throw new RobotException(Result.Code.BAD_ARGS, "unknown block " + block);
+                blockInThisVersion(block);
                 int side = args.size() == 2 ? integer(args.get(1), "side") : 0;
                 if (side != 0 && side != LEFT_TURN && side != RIGHT_TURN) throw new RobotException(Result.Code.BAD_ARGS, "side must be 0 (none), 2 (left) or 3 (right)");
                 return new RobotCommand(Op.FOLLOW_PATH, block, side);
@@ -504,6 +506,7 @@ public record RobotCommand(Op op, int a, int b, int c, int d, int e, int f, int 
                 arity(op, args, 4);
                 int block = integer(args.get(0), "block");
                 if (BlockIds.toModern(block) == null) throw new RobotException(Result.Code.BAD_ARGS, BlockIds.unknown(block));
+                blockInThisVersion(block);
                 return new RobotCommand(Op.TEST_FOR_BLOCK, block, coordinate(args.get(1), "x"), coordinate(args.get(2), "y"), coordinate(args.get(3), "z"), 0, 0, null);
             }
             case "blocks.blockByName" -> {
@@ -518,6 +521,7 @@ public record RobotCommand(Op op, int a, int b, int c, int d, int e, int f, int 
                 int block = block(args.get(0));
                 int old = integer(args.get(1), "old block");
                 if (BlockIds.toModern(old) == null) throw new RobotException(Result.Code.BAD_ARGS, BlockIds.unknown(old));
+                blockInThisVersion(old);
                 return world(new RobotCommand(Op.REPLACE, coordinate(args.get(2), "x"), coordinate(args.get(3), "y"), coordinate(args.get(4), "z"),
                         coordinate(args.get(5), "x"), coordinate(args.get(6), "y"), coordinate(args.get(7), "z"), block, old, null));
             }
@@ -531,6 +535,7 @@ public record RobotCommand(Op op, int a, int b, int c, int d, int e, int f, int 
                 if (filtered) {
                     filter = integer(args.get(9), "block");
                     if (BlockIds.toModern(filter) == null) throw new RobotException(Result.Code.BAD_ARGS, BlockIds.unknown(filter));
+                    blockInThisVersion(filter);
                 } else {
                     mask = integer(args.get(9), "mask");
                     if (mask != CLONE_REPLACE && mask != CLONE_MASKED) throw new RobotException(Result.Code.BAD_ARGS, "mask must be 0 (replace) or 1 (masked)");
@@ -654,6 +659,12 @@ public record RobotCommand(Op op, int a, int b, int c, int d, int e, int f, int 
     }
 
     // The editor offers 26.3's items on every version (issue #189); an older Minecraft refuses the ones it lacks.
+    // Issue #29: a block the table has but this Minecraft version lacks (sulfur on 1.21.1) would be air on the server.
+    private static void blockInThisVersion(int code) throws RobotException {
+        String id = BlockIds.toModern(code);
+        if (!BlockIds.inThisVersion(id)) throw new RobotException(Result.Code.BAD_ARGS, id + " is not in this Minecraft version");
+    }
+
     private static void inThisVersion(String modernId) throws RobotException {
         if (!ItemIds.inThisVersion(modernId)) throw new RobotException(Result.Code.BAD_ARGS, modernId + " is not in this Minecraft version");
     }
