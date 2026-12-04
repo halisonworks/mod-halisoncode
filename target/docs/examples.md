@@ -70,6 +70,14 @@ editor suite tests (e2e/programs/examples.mjs). The Norwegian cards are in _loca
         "imageUrl": "/static/examples/dark-torches.svg",
         "cardType": "example",
         "otherActions": []
+    },
+    {
+        "name": "Gold hunt without a robot",
+        "description": "Puts a gold block in front of you when you type gold in chat, and counts the ones you break. No robot needed.",
+        "url": "/examples/gold-hunt",
+        "imageUrl": "/static/examples/gold-hunt.svg",
+        "cardType": "example",
+        "otherActions": []
     }
 ]
 ```

@@ -425,6 +425,36 @@ public class RelayGameTests {
         });
     }
 
+    // Issue #362: the gallery example "Gold hunt without a robot" (target/docs/examples/gold-hunt.md) against the game,
+    // with no robot spawned: the replace puts the gold block down, breaking it is an event for the program, say
+    // answers, and a robot call fails at once with a message that says how to get a robot.
+    @GameTest(maxTicks = 100)
+    public void robotFreeProgramRunsWithoutARobot(GameTestHelper helper) {
+        Browser b = worldPlayer(helper, GameType.CREATIVE, true);
+        BlockPos spot = START.south(3);
+        long run = b.start();
+        subscribe(b, run, ",\"chat\":[\"gold\"],\"broken\":[41]");
+        b.send(cmd(1, run, "blocks.replace", "[41,0," + box(helper, spot, spot) + "]"));
+        b.send(cmd(2, run, "player.say", "[\"Break the gold block in front of you\"]"));
+        b.send(cmd(3, run, "agent.move", "[0,1]"));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(b.find("result", 2) != null, "say answered");
+            helper.assertTrue(b.find("error", 3) != null, "the robot call is refused");
+            helper.assertValueEqual(b.find("error", 3).get("code").getAsString(), "UNLOADED", "code");
+            helper.assertTrue(b.find("error", 3).get("message").getAsString().contains("/robot spawn"), "says how to get a robot");
+            helper.assertTrue(b.find("result", 1) != null && b.find("result", 1).get("value").getAsInt() == 1, "the gold block is placed");
+            if (events(b).isEmpty()) {
+                helper.assertBlockPresent(Blocks.GOLD_BLOCK, spot);
+                b.player().gameMode.destroyBlock(helper.absolutePos(spot));
+            }
+            helper.assertBlockPresent(Blocks.AIR, spot);
+            helper.assertValueEqual(events(b).stream().map(JsonObject::toString).toList(),
+                    List.of("{\"v\":2,\"t\":\"event\",\"name\":\"blockBroken\",\"args\":[41]}"), "the break is an event");
+            helper.assertTrue(RobotManager.robot(b.player().getUUID()) == null, "no robot was needed");
+            b.leave();
+        });
+    }
+
     private static int count(GameTestHelper helper, BlockPos from, BlockPos to, net.minecraft.world.level.block.Block block) {
         int n = 0;
         for (BlockPos p : BlockPos.betweenClosed(from, to)) if (helper.getBlockState(p).is(block)) n++;

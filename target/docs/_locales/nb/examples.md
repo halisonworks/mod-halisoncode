@@ -70,6 +70,14 @@ beskrivelse er oversatt. Programmene finnes bare i docs/examples/<side>.md. -->
         "imageUrl": "/static/examples/dark-torches.svg",
         "cardType": "example",
         "otherActions": []
+    },
+    {
+        "name": "Gulljakt uten robot",
+        "description": "Setter en gullblokk foran deg når du skriver gold i chatten, og teller dem du knuser. Trenger ingen robot.",
+        "url": "/examples/gold-hunt",
+        "imageUrl": "/static/examples/gold-hunt.svg",
+        "cardType": "example",
+        "otherActions": []
     }
 ]
 ```

@@ -101,8 +101,10 @@ To stop a program, press the stop button in the editor, or type `/robot stop` in
 
 ## Examples
 
-The start page of the editor (the first page it shows) has an "Examples" row under "My Projects": eight small
-programs, such as a staircase, a tunnel, a room with a fence, a guard patrol and torches in the dark. Click one to read what it teaches,
+The start page of the editor (the first page it shows) has an "Examples" row under "My Projects": nine small
+programs, such as a staircase, a tunnel, a room with a fence, a guard patrol and torches in the dark. "Gold hunt without
+a robot" needs no robot at all: it reacts to your chat and to the blocks you break (in creative, or with free items).
+Click one to read what it teaches,
 then press "Open Example" under Blocks, Python or JavaScript. You get a new project of your own with the program in
 it: press Run to try it, and change it as you like. The example itself stays as it was.
 

@@ -61,6 +61,13 @@ export const EXAMPLES = [
             "move 0 2: done", "lightLevel : 0", "place 1: true",
             "move 0 2: done", "lightLevel : 0", "place 1: true", "say Lit up: true"],
     },
+    {
+        // Issue #362: no robot. runChatCommand runs the chat handler once in the editor; the break event needs the
+        // game (GameTest robotFreeProgramRunsWithoutARobot). pos is turned into world coordinates before the replace.
+        page: "gold-hunt",
+        log: [...START, "positions.toWorld 1 0 0 3: 0,0,3", "positions.toWorld 1 0 0 3: 0,0,3",
+            "blocks.replace 41 0 0 0 3 0 0 3: 0", "player.say Break the gold block in front of you: true"],
+    },
 ].map(example => ({ ...example, name: example.page, js: program(example.page) }));
 
 /** The program in docs/examples/<page>.md: its one blocks code block, as the gallery opens it. */
