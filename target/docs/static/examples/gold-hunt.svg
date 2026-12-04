@@ -1,0 +1,8 @@
+<svg width="320" height="180" viewBox="0 0 320 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path id="Sky" d="M320 0H0V180H320V0Z" fill="#8FC3E8"/>
+<path id="Grass" d="M320 132H0V180H320V132Z" fill="#6AA84F"/>
+<path id="Dirt" d="M320 156H0V180H320V156Z" fill="#8B5A2B"/>
+<path id="Gold block" d="M184 108H160V132H184V108Z" fill="#F9D71C" stroke-width="2" stroke="#C9A100"/>
+<path id="Chat bubble" d="M96 28H200C204.418 28 208 31.5817 208 36V60C208 64.4183 204.418 68 200 68H128L112 80V68H96C91.5817 68 88 64.4183 88 60V36C88 31.5817 91.5817 28 96 28Z" fill="white"/>
+<path id="Chat bubble / Text line" d="M104 44H192V52H104V44Z" fill="#9E9E9E"/>
+</svg>

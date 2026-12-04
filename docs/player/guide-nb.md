@@ -103,8 +103,9 @@ For å stoppe et program trykker du på stoppknappen i editoren, eller skriver `
 
 ## Eksempler
 
-Startsiden i editoren (den første siden du ser) har raden "Eksempler" under "Mine prosjekter": åtte små programmer,
-for eksempel en trapp, en tunnel, et rom med gjerde, en vaktpatrulje og fakler i mørket. Klikk på ett for å lese hva det lærer deg,
+Startsiden i editoren (den første siden du ser) har raden "Eksempler" under "Mine prosjekter": ni små programmer,
+for eksempel en trapp, en tunnel, et rom med gjerde, en vaktpatrulje og fakler i mørket. "Gulljakt uten robot" trenger
+ingen robot: det svarer på det du skriver i chatten og blokkene du knuser (i kreativ modus, eller med gratis gjenstander). Klikk på ett for å lese hva det lærer deg,
 og trykk så på "Åpne eksempel" under Blokker, Python eller JavaScript. Da får du et nytt prosjekt med programmet i:
 trykk på Kjør-knappen for å prøve det, og endre det som du vil. Selve eksempelet blir som det var.
 
