@@ -98,8 +98,9 @@ Halison Code extra: `player.getOrientation()` (GameTest `playerOrientationIsMinu
 | `blocks.repeater`, `blocks.comparator`, `blocks.lever` | Implemented | Placed in their state by robot and robot-free calls. | GameTest `redstoneValuesArePlacedInTheirState`; `BlockIdsTest` | closed #512 |
 | `blocks.onBlockPlaced(block, handler)` | Missing | | | #392 |
 
-Block ids follow MakeCode's legacy numbers. A block with no Java counterpart has no constant; see "Block ids" in
-[architecture.md](architecture.md).
+Block ids follow MakeCode's legacy numbers for the blocks that have one. Every other block of Java 26.3 with an item
+has a constant of its own whose value is its item's code (#29). A block with no Java counterpart has no constant; see
+"Block ids" in [architecture.md](architecture.md).
 
 ## mobs
 

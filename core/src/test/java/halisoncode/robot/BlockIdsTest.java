@@ -32,7 +32,7 @@ class BlockIdsTest {
         assertEquals(BlockIds.byName("GRASS"), BlockIds.lookup("grass_block"));
         assertEquals(BlockIds.byName("GRASS"), BlockIds.lookup("Grass"));
         assertEquals(0, BlockIds.lookup("air"));
-        assertEquals(BlockIds.UNKNOWN, BlockIds.lookup("sculk"));
+        assertEquals(BlockIds.UNKNOWN, BlockIds.lookup("wall_torch"));
         assertEquals(BlockIds.UNKNOWN, BlockIds.lookup(""));
         assertEquals("no Java block for id 5 with data 9", BlockIds.unknown(5 | 9 << 16));
     }
@@ -53,9 +53,30 @@ class BlockIdsTest {
         assertEquals(BlockIds.REPEATER, BlockIds.fromModern("minecraft:repeater"));
     }
 
+    // Issue #29: a modern block's code is its item's code, so values programs already hold stay the same.
+    @Test
+    void modernBlocksHaveTheirItemCode() {
+        for (String id : new String[] {"cherry_planks", "deepslate", "copper_block", "mangrove_log", "sculk", "iron_chain"}) {
+            int code = BlockIds.fromModern("minecraft:" + id);
+            assertEquals(ItemIds.byName(id), code, id);
+            assertEquals("minecraft:" + id, BlockIds.toModern(code), id);
+            assertEquals(code, BlockIds.lookup(id), id);
+            assertEquals(0, BlockIds.data(code), id);
+            assertEquals(false, BlockIds.hasState(code), id);
+            assertEquals(code, BlockIds.withoutState(code), id);
+        }
+        assertEquals(BlockIds.byName("CHERRY_PLANKS"), BlockIds.lookup("CherryPlanks"));
+        // The legacy SMOOTH_SANDSTONE is cut sandstone; Java's own smooth sandstone has a name of its own.
+        assertEquals("minecraft:cut_sandstone", BlockIds.toModern(BlockIds.byName("SMOOTH_SANDSTONE")));
+        assertEquals("minecraft:smooth_sandstone", BlockIds.toModern(BlockIds.byName("SMOOTH_SANDSTONE_BLOCK")));
+        // Items that are not blocks stay out.
+        assertEquals(BlockIds.UNKNOWN, BlockIds.fromModern("minecraft:iron_ingot"));
+        assertEquals(1131, BlockIds.modernIds().size());
+    }
+
     @Test
     void unknownBlocksFallBack() {
-        assertEquals(BlockIds.UNKNOWN, BlockIds.fromModern("minecraft:sculk"));
+        assertEquals(BlockIds.UNKNOWN, BlockIds.fromModern("minecraft:nether_portal"));
         assertEquals(BlockIds.UNKNOWN, BlockIds.byName("nope"));
         assertEquals(BlockIds.UNKNOWN, BlockIds.data(BlockIds.UNKNOWN));
         assertNull(BlockIds.toModern(999));

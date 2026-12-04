@@ -5,6 +5,7 @@ import halisoncode.HalisonCode;
 import halisoncode.Permission;
 import halisoncode.log.Log;
 import halisoncode.robot.BlockIds;
+import halisoncode.robot.BlockStates;
 import halisoncode.robot.Positions;
 import halisoncode.robot.Result;
 import halisoncode.robot.RobotCamera;
@@ -21,7 +22,6 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -225,7 +225,7 @@ public final class ServerRelay {
             net.minecraft.server.level.ServerLevel level = halisoncode.McCompat.level(player);
             BlockPos pos = new BlockPos(c.b(), c.c(), c.d());
             if (!level.isLoaded(pos)) throw new RobotException(Result.Code.UNLOADED, "x=" + c.b() + " z=" + c.d() + " is in an unloaded chunk");
-            value = BlockIds.fromModern(BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).toString()) == BlockIds.withoutState(c.a());
+            value = BlockStates.code(level.getBlockState(pos)) == BlockIds.withoutState(c.a());
         }
         reply(player.getGameProfile().name(), cmd, Result.ok(value), out);
         return true;

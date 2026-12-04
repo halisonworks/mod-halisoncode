@@ -67,8 +67,10 @@ public final class McCompat {
         /*return player.serverLevel();*/
     }
 
-    /** The block with this id, or air when the id is not a block in this Minecraft version. */
+    /** The block with this id (26.3's names), or air when the id is not a block in this Minecraft version. */
     public static Block block(Identifier id) {
+        //? if <1.21.9
+        /*if (id.toString().equals("minecraft:iron_chain")) id = Identifier.parse("minecraft:chain");*/
         //? if >=1.21.2 {
         return BuiltInRegistries.BLOCK.getValue(id);
         //?} else
@@ -81,6 +83,13 @@ public final class McCompat {
         return BuiltInRegistries.ITEM.getValue(id);
         //?} else
         /*return BuiltInRegistries.ITEM.get(id);*/
+    }
+
+    /** 26.3's id for a block or item id of this version, as BlockIds and ItemIds name them: the reverse of {@link #itemId}. */
+    public static String modernId(String id) {
+        //? if <1.21.9
+        /*if (id.equals("minecraft:chain")) return "minecraft:iron_chain";*/
+        return id;
     }
 
     /** This version's id for an item id from ItemIds (26.3's names): before 1.21.9 the iron chain was minecraft:chain. */

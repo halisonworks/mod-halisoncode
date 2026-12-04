@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
 /**
  * Keeps the editor's {@code Item} enum (target/libs/core/items.d.ts) equal to {@link ItemIds}, generated the same way
  * as {@link BlockEnumTest}: when the file differs, the test writes the new version and fails; rerun and commit it.
- * Norwegian labels: every item that is also in the Block enum needs one; the rest fall back to English, and every
+ * Norwegian labels: every item that is also a block with a legacy number needs one; the rest fall back to English, and every
  * Item key in the nb strings must name a real member.
  */
 class ItemEnumTest {
@@ -61,7 +61,8 @@ class ItemEnumTest {
         for (String modern : ItemIds.modernIds()) {
             String key = "Item." + member(modern) + "|block";
             members.add(key);
-            if (BlockIds.fromModern(modern) != BlockIds.UNKNOWN && !nb.has(key)) missing.add(key);
+            int block = BlockIds.fromModern(modern);
+            if (block != BlockIds.UNKNOWN && block < ItemIds.ITEM_BASE && !nb.has(key)) missing.add(key);
         }
         assertTrue(missing.isEmpty(), "missing in " + NB_STRINGS + ": " + missing);
         List<String> stale = nb.keySet().stream().filter(k -> k.startsWith("Item.") && !members.contains(k)).toList();

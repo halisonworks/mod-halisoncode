@@ -2,7 +2,7 @@ package halisoncode.net;
 
 import halisoncode.HalisonCode;
 import halisoncode.McCompat;
-import halisoncode.robot.BlockIds;
+import halisoncode.robot.BlockStates;
 import halisoncode.robot.RobotEntity;
 import halisoncode.robot.RobotManager;
 import halisoncode.robot.RobotQueue;
@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.state.BlockState;
@@ -117,7 +116,7 @@ public final class PlayerEvents {
     public static void blockBroken(ServerPlayer player, BlockState state) {
         Listening l = active(player.getUUID());
         if (l == null || l.subscription.broken().isEmpty()) return;
-        int code = BlockIds.fromModern(BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString());
+        int code = BlockStates.code(state);
         if (l.subscription.broken().contains(code)) queue(l, Protocol.event("blockBroken", List.of(code)));
     }
 

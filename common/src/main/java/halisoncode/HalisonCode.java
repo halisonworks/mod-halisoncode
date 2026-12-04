@@ -4,6 +4,7 @@ import halisoncode.log.Log;
 import halisoncode.net.PlayerEvents;
 import halisoncode.net.ServerRelay;
 import halisoncode.platform.Platform;
+import halisoncode.robot.BlockIds;
 import halisoncode.robot.ItemIds;
 import halisoncode.robot.RobotCamera;
 import halisoncode.robot.RobotEntity;
@@ -282,6 +283,7 @@ public final class HalisonCode {
     /** Called first by each loader's entrypoint: loading this class registers the content above. */
     public static void init() {
         ItemIds.setInThisVersion(id -> BuiltInRegistries.ITEM.containsKey(McCompat.itemId(id)));
+        BlockIds.setInThisVersion(id -> BuiltInRegistries.BLOCK.containsKey(McCompat.itemId(id)));
         List<String> versions = new ArrayList<>();
         PLATFORM.versions().forEach((name, version) -> versions.add(name + " " + version));
         LOG.info("Starting with {}.", String.join(", ", versions));

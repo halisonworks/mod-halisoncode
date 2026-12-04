@@ -27,10 +27,14 @@ for (const label of pxtLabels) if (!(label in pxtStrings)) missing.push(`target/
 
 const ours = JSON.parse(read("target/libs/core/_locales/core-strings.json"));
 const ourStrings = JSON.parse(read("target/locales/nb/halisoncode/core-strings.json"));
-// Left out: item names (ItemEnumTest checks the ones that are also blocks), namespace names (the category name comes
+// Left out: item names and modern block names (ItemEnumTest and BlockEnumTest check the ones that need a text), namespace names (the category name comes
 // from {id:category}), statement aliases (blockAliasFor: pxt shows the aliased call's text) and labels that are only
 // arguments, such as "%item".
-const needsText = key => key.endsWith("|block") && !key.startsWith("Item.") && !/\._\w+Statement\|block$/.test(key)
+// Modern blocks (issue #29) are left out like items: their value is an item code (1 << 20 and up), and they use their
+// item's Norwegian label where there is one (BlockEnumTest checks that), else English.
+const modernBlocks = new Set([...read("target/libs/core/blocks.d.ts").matchAll(/^\s+(\w+) = (\d+)/gm)]
+    .filter(m => Number(m[2]) >= 1 << 20).map(m => `Block.${m[1]}|block`));
+const needsText = key => key.endsWith("|block") && !key.startsWith("Item.") && !modernBlocks.has(key) && !/\._\w+Statement\|block$/.test(key)
     && !key.startsWith("_py|") && (key.includes(".") || /[%$]/.test(ours[key])) && /[A-Za-z]/.test(ours[key].replace(/[%$][\w=]+/g, ""));
 const blockKeys = Object.keys(ours).filter(needsText);
 for (const key of blockKeys) if (!(key in ourStrings)) missing.push(`target/locales/nb/halisoncode/core-strings.json: ${JSON.stringify(key)}`);
